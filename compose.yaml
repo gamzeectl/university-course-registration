@@ -1,0 +1,30 @@
+
+name: group8-registration
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    hostname: rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: group8
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:

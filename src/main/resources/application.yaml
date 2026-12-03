@@ -9,10 +9,17 @@ spring:
     username: group8
     password: ${RABBITMQ_PASSWORD}
 
+    publisher-confirm-type: correlated
+    publisher-returns: true
+
+    template:
+      mandatory: true
+
     listener:
       simple:
         acknowledge-mode: auto
         default-requeue-rejected: false
+
         retry:
           enabled: true
           max-retries: 2
