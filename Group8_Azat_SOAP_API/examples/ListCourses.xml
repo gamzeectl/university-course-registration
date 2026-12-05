@@ -1,0 +1,6 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:r="https://group8.edu/course-registration">
+  <soap:Header/>
+  <soap:Body>
+    <r:ListCoursesRequest/>
+  </soap:Body>
+</soap:Envelope>

@@ -1,0 +1,9 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <reg:DropCourseRequest>
+      <reg:studentId>1</reg:studentId>
+      <reg:courseId>101</reg:courseId>
+    </reg:DropCourseRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

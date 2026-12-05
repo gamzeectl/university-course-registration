@@ -1,0 +1,15 @@
+Java 21: PASS 25 core checks (demo only)
+CreateCourse.xml: valid
+CreateStudent.xml: valid
+DropCourse.xml: valid
+GetCourse.xml: valid
+GetRegistration.xml: valid
+GetStudent.xml: valid
+InvalidCapacity.xml: rejected as expected
+ListCourses.xml: valid
+ListRegistrationRequests.xml: valid
+ListStudentRegistrations.xml: valid
+ListStudents.xml: valid
+RegisterCourse.xml: valid
+UnknownStudent.xml: valid
+Maven / Spring WS / live SOAP: not executed here.

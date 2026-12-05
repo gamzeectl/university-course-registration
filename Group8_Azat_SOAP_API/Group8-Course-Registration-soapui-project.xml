@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="435ac6ba-b05a-4b88-86d1-7097ed0f34c6" activeEnvironment="Default" name="Group8 Course Registration" resourceRoot="" soapui-version="5.10.1" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="0d1c7bf0-4413-439c-b542-860fd8751c32" wsaVersion="NONE" name="RegistrationPortSoap11" type="wsdl" bindingName="{https://group8.edu/course-registration}RegistrationPortSoap11" soapVersion="1_1" anonymous="optional" definition="http://localhost:8080/ws/registration.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:8080/ws/registration.wsdl"><con:part><con:url>http://localhost:8080/ws/registration.wsdl</con:url><con:content><![CDATA[<wsdl:definitions targetNamespace="https://group8.edu/course-registration" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="https://group8.edu/course-registration" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="https://group8.edu/course-registration">
+  <wsdl:types>
+    <xs:schema elementFormDefault="qualified" targetNamespace="https://group8.edu/course-registration" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:simpleType name="Id">
+        <xs:restriction base="xs:long">
+          <xs:minInclusive value="1"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType name="Text">
+        <xs:restriction base="xs:string">
+          <xs:minLength value="1"/>
+          <xs:maxLength value="120"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType name="Capacity">
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="1"/>
+          <xs:maxInclusive value="10000"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:complexType name="Student">
+        <xs:sequence>
+          <xs:element name="studentId" type="tns:Id"/>
+          <xs:element name="name" type="tns:Text"/>
+          <xs:element name="email" type="tns:Email"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Course">
+        <xs:sequence>
+          <xs:element name="courseId" type="tns:Id"/>
+          <xs:element name="title" type="tns:Text"/>
+          <xs:element name="capacity" type="tns:Capacity"/>
+          <xs:element name="enrolled" type="xs:nonNegativeInteger"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Registration">
+        <xs:sequence>
+          <xs:element name="requestId" type="tns:Id"/>
+          <xs:element name="studentId" type="tns:Id"/>
+          <xs:element name="courseId" type="tns:Id"/>
+          <xs:element name="status" type="xs:string"/>
+          <xs:element name="message" type="xs:string"/>
+          <xs:element name="action" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="CreateStudentRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+            <xs:element name="name" type="tns:Text"/>
+            <xs:element name="email" type="tns:Email"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateStudentResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="student" type="tns:Student"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetStudentRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetStudentResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="student" type="tns:Student"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="courseId" type="tns:Id"/>
+            <xs:element name="title" type="tns:Text"/>
+            <xs:element name="capacity" type="tns:Capacity"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="course" type="tns:Course"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="courseId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="course" type="tns:Course"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListCoursesRequest">
+        <xs:complexType>
+          <xs:sequence/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListCoursesResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="course" type="tns:Course"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="RegisterCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+            <xs:element name="courseId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="RegisterCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetRegistrationRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="requestId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetRegistrationResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:simpleType name="Email">
+        <xs:restriction base="xs:string">
+          <xs:minLength value="3"/>
+          <xs:maxLength value="254"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:element name="ListStudentsRequest">
+        <xs:complexType>
+          <xs:sequence/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListStudentsResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="student" type="tns:Student"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DropCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+            <xs:element name="courseId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DropCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListStudentRegistrationsRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListStudentRegistrationsResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListRegistrationRequestsRequest">
+        <xs:complexType>
+          <xs:sequence/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListRegistrationRequestsResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ListStudentsRequest">
+    <wsdl:part element="tns:ListStudentsRequest" name="ListStudentsRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RegisterCourseRequest">
+    <wsdl:part element="tns:RegisterCourseRequest" name="RegisterCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListCoursesRequest">
+    <wsdl:part element="tns:ListCoursesRequest" name="ListCoursesRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetRegistrationResponse">
+    <wsdl:part element="tns:GetRegistrationResponse" name="GetRegistrationResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateStudentResponse">
+    <wsdl:part element="tns:CreateStudentResponse" name="CreateStudentResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListStudentRegistrationsRequest">
+    <wsdl:part element="tns:ListStudentRegistrationsRequest" name="ListStudentRegistrationsRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetRegistrationRequest">
+    <wsdl:part element="tns:GetRegistrationRequest" name="GetRegistrationRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="DropCourseRequest">
+    <wsdl:part element="tns:DropCourseRequest" name="DropCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListRegistrationRequestsRequest">
+    <wsdl:part element="tns:ListRegistrationRequestsRequest" name="ListRegistrationRequestsRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListRegistrationRequestsResponse">
+    <wsdl:part element="tns:ListRegistrationRequestsResponse" name="ListRegistrationRequestsResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RegisterCourseResponse">
+    <wsdl:part element="tns:RegisterCourseResponse" name="RegisterCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetStudentResponse">
+    <wsdl:part element="tns:GetStudentResponse" name="GetStudentResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateStudentRequest">
+    <wsdl:part element="tns:CreateStudentRequest" name="CreateStudentRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetStudentRequest">
+    <wsdl:part element="tns:GetStudentRequest" name="GetStudentRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="DropCourseResponse">
+    <wsdl:part element="tns:DropCourseResponse" name="DropCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateCourseResponse">
+    <wsdl:part element="tns:CreateCourseResponse" name="CreateCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetCourseResponse">
+    <wsdl:part element="tns:GetCourseResponse" name="GetCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateCourseRequest">
+    <wsdl:part element="tns:CreateCourseRequest" name="CreateCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListStudentsResponse">
+    <wsdl:part element="tns:ListStudentsResponse" name="ListStudentsResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListCoursesResponse">
+    <wsdl:part element="tns:ListCoursesResponse" name="ListCoursesResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListStudentRegistrationsResponse">
+    <wsdl:part element="tns:ListStudentRegistrationsResponse" name="ListStudentRegistrationsResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetCourseRequest">
+    <wsdl:part element="tns:GetCourseRequest" name="GetCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="RegistrationPort">
+    <wsdl:operation name="ListStudents">
+      <wsdl:input message="tns:ListStudentsRequest" name="ListStudentsRequest"></wsdl:input>
+      <wsdl:output message="tns:ListStudentsResponse" name="ListStudentsResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RegisterCourse">
+      <wsdl:input message="tns:RegisterCourseRequest" name="RegisterCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:RegisterCourseResponse" name="RegisterCourseResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCourses">
+      <wsdl:input message="tns:ListCoursesRequest" name="ListCoursesRequest"></wsdl:input>
+      <wsdl:output message="tns:ListCoursesResponse" name="ListCoursesResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegistration">
+      <wsdl:input message="tns:GetRegistrationRequest" name="GetRegistrationRequest"></wsdl:input>
+      <wsdl:output message="tns:GetRegistrationResponse" name="GetRegistrationResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateStudent">
+      <wsdl:input message="tns:CreateStudentRequest" name="CreateStudentRequest"></wsdl:input>
+      <wsdl:output message="tns:CreateStudentResponse" name="CreateStudentResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListStudentRegistrations">
+      <wsdl:input message="tns:ListStudentRegistrationsRequest" name="ListStudentRegistrationsRequest"></wsdl:input>
+      <wsdl:output message="tns:ListStudentRegistrationsResponse" name="ListStudentRegistrationsResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DropCourse">
+      <wsdl:input message="tns:DropCourseRequest" name="DropCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:DropCourseResponse" name="DropCourseResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListRegistrationRequests">
+      <wsdl:input message="tns:ListRegistrationRequestsRequest" name="ListRegistrationRequestsRequest"></wsdl:input>
+      <wsdl:output message="tns:ListRegistrationRequestsResponse" name="ListRegistrationRequestsResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetStudent">
+      <wsdl:input message="tns:GetStudentRequest" name="GetStudentRequest"></wsdl:input>
+      <wsdl:output message="tns:GetStudentResponse" name="GetStudentResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateCourse">
+      <wsdl:input message="tns:CreateCourseRequest" name="CreateCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:CreateCourseResponse" name="CreateCourseResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCourse">
+      <wsdl:input message="tns:GetCourseRequest" name="GetCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:GetCourseResponse" name="GetCourseResponse"></wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="RegistrationPortSoap11" type="tns:RegistrationPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ListStudents">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListStudentsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListStudentsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RegisterCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="RegisterCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="RegisterCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCourses">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListCoursesRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListCoursesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegistration">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetRegistrationRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetRegistrationResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateStudent">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CreateStudentRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CreateStudentResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListStudentRegistrations">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListStudentRegistrationsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListStudentRegistrationsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DropCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="DropCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="DropCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListRegistrationRequests">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListRegistrationRequestsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListRegistrationRequestsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetStudent">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetStudentRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetStudentResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CreateCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CreateCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="RegistrationPortService">
+    <wsdl:port binding="tns:RegistrationPortSoap11" name="RegistrationPortSoap11">
+      <soap:address location="http://localhost:8080/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:8080/ws</con:endpoint></con:endpoints><con:operation id="65744b22-e481-44e0-8069-b82f6afd1574" isOneWay="false" action="" name="CreateCourse" bindingOperationName="CreateCourse" type="Request-Response" outputName="CreateCourseResponse" inputName="CreateCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="df445c20-7734-4f09-bb28-25cbc31ed368" name="Invalid Capacity"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:CreateCourseRequest>
+<cour:courseId>2002</cour:courseId>
+<cour:title>Invalid Course</cour:title>
+<cour:capacity>0</cour:capacity>
+      </cour:CreateCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateCourseRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="d18e63e2-969c-48ae-bdd8-ded7d54ba7a6" name="Valid Course"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:CreateCourseRequest>
+<cour:courseId>2001</cour:courseId>
+<cour:title>Software Architectures</cour:title>
+<cour:capacity>30</cour:capacity>
+      </cour:CreateCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateCourseRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="6f5f7c0b-24ac-493e-b6c2-7d378ebd315a" isOneWay="false" action="" name="CreateStudent" bindingOperationName="CreateStudent" type="Request-Response" outputName="CreateStudentResponse" inputName="CreateStudentRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="9e34aaf5-2b1d-4def-a2e1-a71071622c21" name="Invalid Email"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:CreateStudentRequest>
+<cour:studentId>1002</cour:studentId>
+<cour:name>Test Student</cour:name>
+<cour:email>invalid-email</cour:email>
+      </cour:CreateStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateStudentRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="64cf4fbd-cec8-4262-92e5-493b94054b92" name="Valid Student"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:CreateStudentRequest>
+<cour:studentId>1001</cour:studentId>
+<cour:name>Azat Suleimanov</cour:name>
+<cour:email>azat@example.com</cour:email>
+      </cour:CreateStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateStudentRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="20262786-3278-45f7-a5a7-6f4f0b8d1bd0" isOneWay="false" action="" name="DropCourse" bindingOperationName="DropCourse" type="Request-Response" outputName="DropCourseResponse" inputName="DropCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="6bb5241c-fbb4-4c9f-8df0-bbdfeb736e1f" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:DropCourseRequest>
+<cour:studentId>1001</cour:studentId>
+<cour:courseId>2001</cour:courseId>
+      </cour:DropCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/DropCourseRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="5843b300-0f08-4a7a-aa2b-f29d09edc237" isOneWay="false" action="" name="GetCourse" bindingOperationName="GetCourse" type="Request-Response" outputName="GetCourseResponse" inputName="GetCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="6ccc2d2a-ef0c-4f7c-bd29-69d2c523cda9" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:GetCourseRequest>
+         <cour:courseId>2001</cour:courseId>
+      </cour:GetCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetCourseRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="cf9b66d6-b0d6-4a8b-b92d-44cc1c00d707" isOneWay="false" action="" name="GetRegistration" bindingOperationName="GetRegistration" type="Request-Response" outputName="GetRegistrationResponse" inputName="GetRegistrationRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="df177ad3-fe40-4a19-86b8-36694f4a245b" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:GetRegistrationRequest>
+         <cour:requestId>6712660674826478076</cour:requestId>
+      </cour:GetRegistrationRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetRegistrationRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="dafb5935-be80-41e2-b01a-d60859f3efea" isOneWay="false" action="" name="GetStudent" bindingOperationName="GetStudent" type="Request-Response" outputName="GetStudentResponse" inputName="GetStudentRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="d4ebd29d-175f-4043-83ae-898b8bd4dce8" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:GetStudentRequest>
+         <cour:studentId>1001</cour:studentId>
+      </cour:GetStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetStudentRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="03a13866-43b1-40e7-937e-980cae4a8dd4" isOneWay="false" action="" name="ListCourses" bindingOperationName="ListCourses" type="Request-Response" outputName="ListCoursesResponse" inputName="ListCoursesRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="d268242b-1836-4871-9276-b728f4588f97" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:ListCoursesRequest/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/ListCoursesRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="7602e8e5-e63c-4e23-ad54-403239e18925" isOneWay="false" action="" name="ListRegistrationRequests" bindingOperationName="ListRegistrationRequests" type="Request-Response" outputName="ListRegistrationRequestsResponse" inputName="ListRegistrationRequestsRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="2d3d6f52-13be-4df9-b2e7-1d43213abd00" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:ListRegistrationRequestsRequest/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/ListRegistrationRequestsRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="ad20396b-9270-43e7-b1e0-eefec77fe540" isOneWay="false" action="" name="ListStudentRegistrations" bindingOperationName="ListStudentRegistrations" type="Request-Response" outputName="ListStudentRegistrationsResponse" inputName="ListStudentRegistrationsRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="89e129e5-0160-4fec-968c-c20198465a30" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:ListStudentRegistrationsRequest>
+         <cour:studentId>1001</cour:studentId>
+      </cour:ListStudentRegistrationsRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/ListStudentRegistrationsRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="ab88a311-5e9d-4a52-83d9-aabf839c3ec2" isOneWay="false" action="" name="ListStudents" bindingOperationName="ListStudents" type="Request-Response" outputName="ListStudentsResponse" inputName="ListStudentsRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="01866a8b-f444-4cba-a55a-0e54f01d3676" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:ListStudentsRequest/>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/ListStudentsRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="723f7f93-b504-40bb-a83a-f714e888fcbd" isOneWay="false" action="" name="RegisterCourse" bindingOperationName="RegisterCourse" type="Request-Response" outputName="RegisterCourseResponse" inputName="RegisterCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="a5a231c3-1ebf-4efc-9b08-c4f1fd0a0df9" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8080/ws</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:cour="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <cour:RegisterCourseRequest>
+<cour:studentId>1001</cour:studentId>
+<cour:courseId>2001</cour:courseId>
+      </cour:RegisterCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/RegisterCourseRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:properties/><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/></con:soapui-project>
