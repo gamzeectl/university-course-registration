@@ -1,0 +1,1152 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<con:soapui-project xmlns:con="http://eviware.com/soapui/config" id="8fedc519-042b-418d-85fb-38d58e913152" activeEnvironment="Default" name="Group8 Course Registration - Corrected" resourceRoot="" soapui-version="5.10.1">
+  <con:settings/>
+  <con:interface xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:WsdlInterface" id="064e40c4-2e92-40ee-aa5d-b238a0ab15a6" wsaVersion="NONE" name="RegistrationPortSoap11" type="wsdl" bindingName="{https://group8.edu/course-registration}RegistrationPortSoap11" soapVersion="1_1" anonymous="optional" definition="http://localhost:8080/ws/registration.wsdl">
+    <con:settings/>
+    <con:definitionCache type="TEXT" rootPart="http://localhost:8080/ws/registration.wsdl">
+      <con:part>
+        <con:url>http://localhost:8080/ws/registration.wsdl</con:url>
+        <con:content><![CDATA[<wsdl:definitions targetNamespace="https://group8.edu/course-registration" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="https://group8.edu/course-registration" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="https://group8.edu/course-registration">
+  <wsdl:types>
+    <xs:schema elementFormDefault="qualified" targetNamespace="https://group8.edu/course-registration" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:simpleType name="Id">
+        <xs:restriction base="xs:string">
+          <xs:pattern value="[A-Za-z0-9_\-]{1,64}"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType name="Text">
+        <xs:restriction base="xs:string">
+          <xs:minLength value="1"/>
+          <xs:maxLength value="120"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType name="Capacity">
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="1"/>
+          <xs:maxInclusive value="10000"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:complexType name="Student">
+        <xs:sequence>
+          <xs:element name="studentId" type="tns:Id"/>
+          <xs:element name="name" type="tns:Text"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Course">
+        <xs:sequence>
+          <xs:element name="courseId" type="tns:Id"/>
+          <xs:element name="title" type="tns:Text"/>
+          <xs:element name="capacity" type="tns:Capacity"/>
+          <xs:element name="enrolled" type="xs:nonNegativeInteger"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Registration">
+        <xs:sequence>
+          <xs:element name="requestId" type="tns:Id"/>
+          <xs:element name="studentId" type="tns:Id"/>
+          <xs:element name="courseId" type="tns:Id"/>
+          <xs:element name="status" type="xs:string"/>
+          <xs:element name="message" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="CreateStudentRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+            <xs:element name="name" type="tns:Text"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateStudentResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="student" type="tns:Student"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetStudentRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetStudentResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="student" type="tns:Student"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="courseId" type="tns:Id"/>
+            <xs:element name="title" type="tns:Text"/>
+            <xs:element name="capacity" type="tns:Capacity"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="course" type="tns:Course"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="courseId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="course" type="tns:Course"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListCoursesRequest">
+        <xs:complexType>
+          <xs:sequence/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListCoursesResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="course" type="tns:Course"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="RegisterCourseRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="studentId" type="tns:Id"/>
+            <xs:element name="courseId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="RegisterCourseResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetRegistrationRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="requestId" type="tns:Id"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetRegistrationResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="registration" type="tns:Registration"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="RegisterCourseRequest">
+    <wsdl:part element="tns:RegisterCourseRequest" name="RegisterCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListCoursesRequest">
+    <wsdl:part element="tns:ListCoursesRequest" name="ListCoursesRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetRegistrationResponse">
+    <wsdl:part element="tns:GetRegistrationResponse" name="GetRegistrationResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateStudentResponse">
+    <wsdl:part element="tns:CreateStudentResponse" name="CreateStudentResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetRegistrationRequest">
+    <wsdl:part element="tns:GetRegistrationRequest" name="GetRegistrationRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RegisterCourseResponse">
+    <wsdl:part element="tns:RegisterCourseResponse" name="RegisterCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetStudentResponse">
+    <wsdl:part element="tns:GetStudentResponse" name="GetStudentResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateStudentRequest">
+    <wsdl:part element="tns:CreateStudentRequest" name="CreateStudentRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetStudentRequest">
+    <wsdl:part element="tns:GetStudentRequest" name="GetStudentRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateCourseResponse">
+    <wsdl:part element="tns:CreateCourseResponse" name="CreateCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetCourseResponse">
+    <wsdl:part element="tns:GetCourseResponse" name="GetCourseResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateCourseRequest">
+    <wsdl:part element="tns:CreateCourseRequest" name="CreateCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListCoursesResponse">
+    <wsdl:part element="tns:ListCoursesResponse" name="ListCoursesResponse"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetCourseRequest">
+    <wsdl:part element="tns:GetCourseRequest" name="GetCourseRequest"></wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="RegistrationPort">
+    <wsdl:operation name="RegisterCourse">
+      <wsdl:input message="tns:RegisterCourseRequest" name="RegisterCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:RegisterCourseResponse" name="RegisterCourseResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCourses">
+      <wsdl:input message="tns:ListCoursesRequest" name="ListCoursesRequest"></wsdl:input>
+      <wsdl:output message="tns:ListCoursesResponse" name="ListCoursesResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegistration">
+      <wsdl:input message="tns:GetRegistrationRequest" name="GetRegistrationRequest"></wsdl:input>
+      <wsdl:output message="tns:GetRegistrationResponse" name="GetRegistrationResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateStudent">
+      <wsdl:input message="tns:CreateStudentRequest" name="CreateStudentRequest"></wsdl:input>
+      <wsdl:output message="tns:CreateStudentResponse" name="CreateStudentResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetStudent">
+      <wsdl:input message="tns:GetStudentRequest" name="GetStudentRequest"></wsdl:input>
+      <wsdl:output message="tns:GetStudentResponse" name="GetStudentResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateCourse">
+      <wsdl:input message="tns:CreateCourseRequest" name="CreateCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:CreateCourseResponse" name="CreateCourseResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCourse">
+      <wsdl:input message="tns:GetCourseRequest" name="GetCourseRequest"></wsdl:input>
+      <wsdl:output message="tns:GetCourseResponse" name="GetCourseResponse"></wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="RegistrationPortSoap11" type="tns:RegistrationPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="RegisterCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="RegisterCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="RegisterCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCourses">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListCoursesRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListCoursesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegistration">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetRegistrationRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetRegistrationResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateStudent">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CreateStudentRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CreateStudentResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetStudent">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetStudentRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetStudentResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CreateCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CreateCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="RegistrationPortService">
+    <wsdl:port binding="tns:RegistrationPortSoap11" name="RegistrationPortSoap11">
+      <soap:address location="http://localhost:8080/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content>
+        <con:type>http://schemas.xmlsoap.org/wsdl/</con:type>
+      </con:part>
+    </con:definitionCache>
+    <con:endpoints>
+      <con:endpoint>http://localhost:8080/ws</con:endpoint>
+    </con:endpoints>
+    <con:operation id="a3edf5db-2297-469b-91c0-33e14be878b7" isOneWay="false" action="" name="CreateCourse" bindingOperationName="CreateCourse" type="Request-Response" outputName="CreateCourseResponse" inputName="CreateCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="ad05ddc1-d21c-431f-826d-d72d2cebbb6c" name="04 Create valid course">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateCourseRequest>
+         <reg:courseId>${#Project#ManualCourseId}</reg:courseId>
+         <reg:title>Software Architectures</reg:title>
+         <reg:capacity>30</reg:capacity>
+      </reg:CreateCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateCourseRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+      <con:call id="e6c9f296-e117-4469-bf6b-545e7313bae8" name="10 Invalid capacity">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateCourseRequest>
+         <reg:courseId>INVALID101</reg:courseId>
+         <reg:title>Invalid Course</reg:title>
+         <reg:capacity>0</reg:capacity>
+      </reg:CreateCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateCourseRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="90c89116-7384-4eb4-92f9-19301e4c7eb4" isOneWay="false" action="" name="CreateStudent" bindingOperationName="CreateStudent" type="Request-Response" outputName="CreateStudentResponse" inputName="CreateStudentRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="1c4ce616-265a-4fa8-a0bc-fff9131b03e0" name="01 Create student">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateStudentRequest>
+         <reg:studentId>${#Project#ManualStudentId}</reg:studentId>
+         <reg:name>Test Student</reg:name>
+      </reg:CreateStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateStudentRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+      <con:call id="8b83633b-3133-401e-898e-d6675a08a36b" name="02 Duplicate student">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateStudentRequest>
+         <reg:studentId>${#Project#ManualStudentId}</reg:studentId>
+         <reg:name>Test Student</reg:name>
+      </reg:CreateStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateStudentRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="154e5320-fedc-4639-88fd-35f0f849986d" isOneWay="false" action="" name="GetCourse" bindingOperationName="GetCourse" type="Request-Response" outputName="GetCourseResponse" inputName="GetCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="19d172dc-a56d-493a-8911-7d8719d2da22" name="05 Get course">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetCourseRequest>
+         <reg:courseId>${#Project#ManualCourseId}</reg:courseId>
+      </reg:GetCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetCourseRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+      <con:call id="7be89b99-3fc5-4e2e-8fcb-d3d01bcc2e4a" name="09 Verify enrolled count">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetCourseRequest>
+         <reg:courseId>${#Project#ManualCourseId}</reg:courseId>
+      </reg:GetCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetCourseRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="079d600d-41a7-4d54-9b75-ee2ea7e862a1" isOneWay="false" action="" name="GetRegistration" bindingOperationName="GetRegistration" type="Request-Response" outputName="GetRegistrationResponse" inputName="GetRegistrationRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="a2f0d681-b082-48dd-b42f-ebcefe31796e" name="08 Get registration (manual: set ManualRequestId)">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetRegistrationRequest>
+         <reg:requestId>${#Project#ManualRequestId}</reg:requestId>
+      </reg:GetRegistrationRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetRegistrationRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="920541d3-c3ac-45bd-93b7-bcce9d181c07" isOneWay="false" action="" name="GetStudent" bindingOperationName="GetStudent" type="Request-Response" outputName="GetStudentResponse" inputName="GetStudentRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="b69b8219-4592-4a4e-96e6-a8f795e0b3e7" name="03 Get student">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetStudentRequest>
+         <reg:studentId>${#Project#ManualStudentId}</reg:studentId>
+      </reg:GetStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetStudentRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c47113a-3e55-459c-b4a6-23f68febb33d" isOneWay="false" action="" name="ListCourses" bindingOperationName="ListCourses" type="Request-Response" outputName="ListCoursesResponse" inputName="ListCoursesRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="18ed2526-c61b-46e2-8161-71f8a19247df" name="06 List courses">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:ListCoursesRequest></reg:ListCoursesRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/ListCoursesRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+    <con:operation id="e375791c-dbd4-43cb-a420-cc440ce6c5c6" isOneWay="false" action="" name="RegisterCourse" bindingOperationName="RegisterCourse" type="Request-Response" outputName="RegisterCourseResponse" inputName="RegisterCourseRequest" receivesAttachments="false" sendsAttachments="false" anonymous="optional">
+      <con:settings/>
+      <con:call id="dea520d6-3c2a-48d3-afee-01107daf051e" name="07 Register course">
+        <con:settings>
+          <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+        </con:settings>
+        <con:encoding>UTF-8</con:encoding>
+        <con:endpoint>http://localhost:8080/ws</con:endpoint>
+        <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:RegisterCourseRequest>
+         <reg:studentId>${#Project#ManualStudentId}</reg:studentId>
+         <reg:courseId>${#Project#ManualCourseId}</reg:courseId>
+      </reg:RegisterCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+        <con:credentials>
+          <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/RegisterCourseRequest"/>
+        <con:wsrmConfig version="1.2"/>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:testSuite name="API Functional Tests" id="387c42c8-289d-43c0-88bd-d9bd647b21d0">
+    <con:description>Ten SOAP checks against the existing Group 8 API. Run the complete case in order. Each run creates new demo records; no real RabbitMQ or Hibernate integration is tested.</con:description>
+    <con:settings/>
+    <con:runType>SEQUENTIAL</con:runType>
+    <con:testCase name="Course Registration - 10 SOAP checks" id="8de8e1e7-1f6c-4545-ba89-1631d23a65ba" failOnError="true" failTestCaseOnErrors="true" keepSession="false" searchProperties="true" maxResults="0">
+      <con:description>Run this entire test case from the green Run button. Ten SOAP calls plus a capture step and a delay. Each run creates fresh demo data. Expected SOAP faults are successful negative tests. This suite does not test real RabbitMQ or Hibernate.</con:description>
+      <con:settings/>
+      <con:testStep type="request" name="01 CreateStudent" id="0b4f07b7-6ad3-4414-a48f-da7f06633dd3">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>CreateStudent</con:operation>
+          <con:request id="0be84d65-1ad0-4580-b0af-f9b2f6a36e11" name="01 CreateStudent">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateStudentRequest>
+         <reg:studentId>${#TestCase#StudentId}</reg:studentId>
+         <reg:name>Test Student</reg:name>
+      </reg:CreateStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="235e3cd1-9215-4486-86e1-e5a3bbb05d00"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="c37dc987-ae7b-4e00-a670-21a47a08cd43"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="43910f54-2bd0-4f25-ad85-1c8389fc4df7">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="519e9c20-751e-402d-9b72-d6457abc9c44">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='CreateStudentResponse']//*[local-name()='studentId']</path>
+                <content>${#TestCase#StudentId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="6125b770-167b-4b42-a4ce-fd24b7affc42">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='CreateStudentResponse']//*[local-name()='name']</path>
+                <content>Test Student</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateStudentRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="02 DuplicateStudent" id="ede7fdba-7db7-4e84-8551-4dd833077777">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>CreateStudent</con:operation>
+          <con:request id="b092f2b8-23b7-4c97-baa3-4c8a2d923903" name="02 DuplicateStudent">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateStudentRequest>
+         <reg:studentId>${#TestCase#StudentId}</reg:studentId>
+         <reg:name>Test Student</reg:name>
+      </reg:CreateStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="e8df683b-a686-48d0-99eb-ce8809f120e9"/>
+            <con:assertion type="Not SOAP Fault Assertion" name="Expected SOAP fault" id="c1930786-aacb-4a1f-902e-5fea51ab088b"/>
+            <con:assertion type="XPath Match" name="Expected fault message" id="530b6e45-734e-4194-816e-aefb6cdc03c9">
+              <con:configuration>
+                <path>string(//*[local-name()='Fault']/*[local-name()='faultstring'])</path>
+                <content>DUPLICATE: Student already exists</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateStudentRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="03 GetStudent" id="ad9b74d1-ccfc-4684-a4e7-59e711929b11">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>GetStudent</con:operation>
+          <con:request id="7354556e-0163-43f0-b156-a0dac3015e8a" name="03 GetStudent">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetStudentRequest>
+         <reg:studentId>${#TestCase#StudentId}</reg:studentId>
+      </reg:GetStudentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="e4a43baa-aeba-492c-b2bd-16187f3580e8"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="c88c58f4-f37d-4a7e-ae53-098056ecfb2e"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="4ed46ab9-f7d4-4330-adf2-094d08a673f1">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="6ac5824f-c3b2-4814-8243-f02cc38fea85">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetStudentResponse']//*[local-name()='studentId']</path>
+                <content>${#TestCase#StudentId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="eb51c035-36bf-4a26-8611-92b40d2ab5a8">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetStudentResponse']//*[local-name()='name']</path>
+                <content>Test Student</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetStudentRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="04 CreateCourse" id="7958c5a3-aa51-42c8-bba8-eb742ebc6274">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>CreateCourse</con:operation>
+          <con:request id="5b2dd0da-8bb1-4bf7-8490-c3b56d5f6a77" name="04 CreateCourse">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateCourseRequest>
+         <reg:courseId>${#TestCase#CourseId}</reg:courseId>
+         <reg:title>Software Architectures</reg:title>
+         <reg:capacity>30</reg:capacity>
+      </reg:CreateCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="abddc551-1f8b-4f3f-be2f-612e9548c494"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="3f41ac5a-b2bb-48c7-bc7a-49a2e2ac7144"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="e45fc68d-ca44-42d2-a2d4-03b448649692">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="2559d8cb-da43-4b03-8327-777771d52232">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='CreateCourseResponse']//*[local-name()='courseId']</path>
+                <content>${#TestCase#CourseId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="5c73576f-d9d0-43f3-849c-8f54a487a133">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='CreateCourseResponse']//*[local-name()='capacity']</path>
+                <content>30</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 3" id="f64e52bb-5c99-43ef-9572-36df5f9857b5">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='CreateCourseResponse']//*[local-name()='enrolled']</path>
+                <content>0</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateCourseRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="05 GetCourse" id="f7d5fe88-8939-402a-b277-610bd0d2ffe8">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>GetCourse</con:operation>
+          <con:request id="a262231b-1bb1-4042-98a0-b52c4dc5d60b" name="05 GetCourse">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetCourseRequest>
+         <reg:courseId>${#TestCase#CourseId}</reg:courseId>
+      </reg:GetCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="7d80ae17-64f9-4ca4-9766-1fbbe3ba652f"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="df97948d-3a59-4609-9c22-13bad228fde5"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="b252c1bc-be26-4eaa-b9a4-85e6a898db30">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="3e8ceb9d-0872-4130-8d3d-05a2e813e927">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetCourseResponse']//*[local-name()='courseId']</path>
+                <content>${#TestCase#CourseId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="78b5c2b4-618e-4c50-b3f4-e7a160fd616b">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetCourseResponse']//*[local-name()='enrolled']</path>
+                <content>0</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetCourseRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="06 ListCourses" id="8792971e-03a1-41ee-a0ca-9e62cf504e70">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>ListCourses</con:operation>
+          <con:request id="502cc2d0-1a0f-4dc2-a213-273eb60ad9ff" name="06 ListCourses">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:ListCoursesRequest></reg:ListCoursesRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="62daa07d-7763-43d1-a154-47c8bc25b686"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="23f51e13-534e-438f-a9ff-a8ea5474f1af"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="ccf5f977-103e-4ee8-94b8-e94f8e43a878">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="ddc71160-8729-4591-baa3-8de2c37382db">
+              <con:configuration>
+                <path>count(//*[local-name()='ListCoursesResponse']/*[local-name()='course'][*[local-name()='courseId']='${#TestCase#CourseId}'])</path>
+                <content>1</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/ListCoursesRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="07 RegisterCourse" id="861950a1-b5f9-42b1-893e-f711590cd700">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>RegisterCourse</con:operation>
+          <con:request id="4ea8d556-e71d-4d0f-8d6b-25e1ee3e2a0e" name="07 RegisterCourse">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:RegisterCourseRequest>
+         <reg:studentId>${#TestCase#StudentId}</reg:studentId>
+         <reg:courseId>${#TestCase#CourseId}</reg:courseId>
+      </reg:RegisterCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="52d43d8e-a5de-4f54-b223-ce7b1b43b2a6"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="3e24bec7-af47-4bac-a5ab-9587760893fb"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="9af13609-96ba-4ef4-927e-891e4a123b64">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="47a134eb-b43f-42ba-b78f-3c76d1be0403">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='RegisterCourseResponse']//*[local-name()='status']</path>
+                <content>QUEUED</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="fc0abc9f-855d-4aab-be21-4d5abdba2bef">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='RegisterCourseResponse']//*[local-name()='studentId']</path>
+                <content>${#TestCase#StudentId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 3" id="30ac627b-f291-4fa8-937b-7287040c8626">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='RegisterCourseResponse']//*[local-name()='courseId']</path>
+                <content>${#TestCase#CourseId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 4" id="2521d016-e166-4db9-9339-dd8f959afbfc">
+              <con:configuration>
+                <path>string-length(string(//*[local-name()='RegisterCourseResponse']//*[local-name()='requestId'])) &gt; 0</path>
+                <content>true</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/RegisterCourseRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="groovy" name="Capture current request ID" id="ff7360f7-54e0-44f6-a56d-fd7286a66c85">
+        <con:settings/>
+        <con:config>
+          <script><![CDATA[def response = testRunner.testCase.getTestStepByName('07 RegisterCourse').getPropertyValue('Response')
+assert response : 'RegisterCourse returned no response'
+def holder = new com.eviware.soapui.support.XmlHolder(response)
+holder.declareNamespace('reg', 'https://group8.edu/course-registration')
+def id = holder.getNodeValue('//reg:RegisterCourseResponse/reg:registration/reg:requestId')
+assert id && (id ==~ /[A-Za-z0-9_-]{1,64}/) : 'Missing or invalid registration request ID'
+testRunner.testCase.setPropertyValue('RequestId', id)
+log.info('Captured registration request ID: ' + id)]]></script>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="delay" name="Wait for demo queue (2 seconds)" id="638576fa-c411-40c2-9ea1-6ac9a5530a32">
+        <con:settings/>
+        <con:config>
+          <delay>2000</delay>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="08 GetRegistration" id="f7acd40d-a1ff-4f4a-ba6a-6081525fd454">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>GetRegistration</con:operation>
+          <con:request id="eeedf59f-d5d3-428a-992d-e39263c74fa0" name="08 GetRegistration">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetRegistrationRequest>
+         <reg:requestId>${#TestCase#RequestId}</reg:requestId>
+      </reg:GetRegistrationRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="dcc9fdd6-6d25-4842-905a-9ae7bf9e0835"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="59a6eae0-51ee-4540-bd87-d6ec832f5da1"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="32ab9152-b97f-4813-8fbb-fdbd55274047">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="7688f54e-ba32-4bb9-96e5-e8aa9c8c0e52">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetRegistrationResponse']//*[local-name()='requestId']</path>
+                <content>${#TestCase#RequestId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="a3d2cdb4-2200-4b7f-bb64-982939752edd">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetRegistrationResponse']//*[local-name()='status']</path>
+                <content>ENROLLED</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 3" id="5b5dc8c3-1364-4d6f-87eb-79dca63c69fb">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetRegistrationResponse']//*[local-name()='studentId']</path>
+                <content>${#TestCase#StudentId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 4" id="57f5c3e5-34b7-4e01-85b0-d6c9654ef935">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetRegistrationResponse']//*[local-name()='courseId']</path>
+                <content>${#TestCase#CourseId}</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetRegistrationRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="09 CapacityUpdate" id="5cb04f9f-3fb3-46ab-82d0-5466834e3099">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>GetCourse</con:operation>
+          <con:request id="77450adb-d6a3-44fc-8726-6fc88bda8210" name="09 CapacityUpdate">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:GetCourseRequest>
+         <reg:courseId>${#TestCase#CourseId}</reg:courseId>
+      </reg:GetCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="8df2b811-fc4e-4d5c-85ff-6dc12292035b"/>
+            <con:assertion type="SOAP Fault Assertion" name="No SOAP fault" id="22a7c752-5741-419b-a296-ed5a86c9c431"/>
+            <con:assertion type="Schema Compliance" name="Response schema compliance" id="dbc4a996-36b7-4c14-a83e-13867cb1104e">
+              <con:configuration/>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 1" id="438c2f0b-8341-46a5-baff-67130f717506">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetCourseResponse']//*[local-name()='capacity']</path>
+                <content>30</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:assertion type="XPath Match" name="Verify 2" id="1d647963-039d-4989-a404-b3185a2bda7e">
+              <con:configuration>
+                <path>/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='GetCourseResponse']//*[local-name()='enrolled']</path>
+                <content>1</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/GetCourseRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="request" name="10 InvalidCapacity" id="c3a45b24-1fda-46a9-952a-7b907464de2f">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RequestStep">
+          <con:interface>RegistrationPortSoap11</con:interface>
+          <con:operation>CreateCourse</con:operation>
+          <con:request id="383bd58b-787d-499c-ac7b-e7a9b7cdfd86" name="10 InvalidCapacity">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:encoding>UTF-8</con:encoding>
+            <con:endpoint>http://localhost:8080/ws</con:endpoint>
+            <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:reg="https://group8.edu/course-registration">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <reg:CreateCourseRequest>
+         <reg:courseId>INVALID101</reg:courseId>
+         <reg:title>Invalid Course</reg:title>
+         <reg:capacity>0</reg:capacity>
+      </reg:CreateCourseRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request>
+            <con:assertion type="SOAP Response" name="SOAP response" id="84554b36-71bb-42cd-bbb4-7418500b762c"/>
+            <con:assertion type="Not SOAP Fault Assertion" name="Expected SOAP fault" id="03241679-54b9-4637-8155-aee7625a0b04"/>
+            <con:assertion type="XPath Match" name="Expected fault message" id="6755c64c-8543-4dac-a203-ab42feb5152a">
+              <con:configuration>
+                <path>string(//*[local-name()='Fault']/*[local-name()='faultstring'])</path>
+                <content>Validation error</content>
+                <allowWildcards>false</allowWildcards>
+                <ignoreNamspaceDifferences>false</ignoreNamspaceDifferences>
+                <ignoreComments>false</ignoreComments>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:authType>No Authorization</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:wsaConfig mustUnderstand="NONE" version="200508" action="https://group8.edu/course-registration/RegistrationPort/CreateCourseRequest"/>
+            <con:wsrmConfig version="1.2"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:properties>
+        <con:property>
+          <con:name>StudentId</con:name>
+          <con:value/>
+        </con:property>
+        <con:property>
+          <con:name>CourseId</con:name>
+          <con:value/>
+        </con:property>
+        <con:property>
+          <con:name>RequestId</con:name>
+          <con:value/>
+        </con:property>
+      </con:properties>
+      <con:setupScript><![CDATA[def suffix = java.util.UUID.randomUUID().toString().replace('-', '')
+testRunner.testCase.setPropertyValue('StudentId', 'S_' + suffix)
+testRunner.testCase.setPropertyValue('CourseId', 'C_' + suffix)
+testRunner.testCase.setPropertyValue('RequestId', '')]]></con:setupScript>
+    </con:testCase>
+    <con:properties/>
+  </con:testSuite>
+  <con:properties>
+    <con:property>
+      <con:name>ManualStudentId</con:name>
+      <con:value>S_MAN_937faa373eca48e7855d4a88880e4a98</con:value>
+    </con:property>
+    <con:property>
+      <con:name>ManualCourseId</con:name>
+      <con:value>C_MAN_937faa373eca48e7855d4a88880e4a98</con:value>
+    </con:property>
+    <con:property>
+      <con:name>ManualRequestId</con:name>
+      <con:value>SET_NEW_REQUEST_ID</con:value>
+    </con:property>
+  </con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:oAuth1ProfileContainer/>
+</con:soapui-project>

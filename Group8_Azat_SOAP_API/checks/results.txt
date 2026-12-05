@@ -1,0 +1,10 @@
+PASS: 16 core checks
+PASS XSD: CreateCourse.xml (valid)
+PASS XSD: CreateStudent.xml (valid)
+PASS XSD: GetCourse.xml (valid)
+PASS XSD: GetRegistration.xml (valid)
+PASS XSD: GetStudent.xml (valid)
+PASS XSD: InvalidCapacity.xml (rejected as expected)
+PASS XSD: ListCourses.xml (valid)
+PASS XSD: RegisterCourse.xml (valid)
+PASS XSD: UnknownStudent.xml (valid)
