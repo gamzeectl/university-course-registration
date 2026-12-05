@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>UniRegister — Students SOAP Integration</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="content">
+
+    <div class="heading">
+
+        <div>
+
+            <div class="eyebrow">
+                UNIREGISTER · GROUP 8
+            </div>
+
+            <h1>Students<span>.</span></h1>
+
+            <p>SOAP API integration preview</p>
+
+        </div>
+
+    </div>
+
+    <div class="notice">
+
+        SOAP API demo backend.
+        Database integration is pending.
+
+    </div>
+
+    <!-- CREATE STUDENT -->
+
+    <article class="panel">
+
+        <div class="panel-head">
+
+            <div>
+
+                <h2>Add student</h2>
+
+                <p>Create a student through the SOAP API.</p>
+
+            </div>
+
+        </div>
+
+        <form id="student-form" class="form inline-form">
+
+            <label>
+
+                Student ID
+
+                <input name="studentId"
+                       required
+                       maxlength="64"
+                       pattern="[A-Za-z0-9_\-]{1,64}"
+                       title="Use letters, numbers, hyphens and underscores. No spaces."
+                       placeholder="S1001">
+
+            </label>
+
+            <label>
+
+                Full name
+
+                <input name="name"
+                       required
+                       maxlength="120"
+                       placeholder="Alex Morgan">
+
+            </label>
+
+            <button class="primary" type="submit">
+
+                Add student
+
+            </button>
+
+        </form>
+
+    </article>
+
+    <p id="create-message"
+       role="status"
+       aria-live="polite"
+       style="margin: 20px 0"></p>
+
+    <!-- FIND STUDENT -->
+
+    <article class="panel">
+
+        <div class="panel-head">
+
+            <div>
+
+                <h2>Find student</h2>
+
+                <p>Search for an existing student by ID.</p>
+
+            </div>
+
+        </div>
+
+        <form id="search-form" class="form inline-form">
+
+            <label>
+
+                Student ID
+
+                <input name="studentId"
+                       required
+                       maxlength="64"
+                       pattern="[A-Za-z0-9_\-]{1,64}"
+                       title="Use letters, numbers, hyphens and underscores. No spaces."
+                       placeholder="S1001">
+
+            </label>
+
+            <button class="primary" type="submit">
+
+                Find student
+
+            </button>
+
+        </form>
+
+    </article>
+
+    <p id="search-message"
+       role="status"
+       aria-live="polite"
+       style="margin: 20px 0"></p>
+
+    <!-- STUDENT DETAILS -->
+
+    <div class="section-line">
+
+        <h2>Student details</h2>
+
+    </div>
+
+    <div id="student-result" class="course-grid">
+
+        No student selected.
+
+    </div>
+
+    <footer>
+
+        UniRegister
+        <span>·</span>
+        Group 8
+        <span>·</span>
+        Software Architectures
+
+    </footer>
+
+</div>
+
+<!-- SHARED SOAP CLIENT -->
+
+<script src="soap-api.js"></script>
+
+<script>
+
+    const studentForm =
+        document.getElementById("student-form");
+
+    const searchForm =
+        document.getElementById("search-form");
+
+    const createMessage =
+        document.getElementById("create-message");
+
+    const searchMessage =
+        document.getElementById("search-message");
+
+    const resultContainer =
+        document.getElementById("student-result");
+
+    // DISPLAY SUCCESS OR ERROR
+
+    function showMessage(element, text, isError = false) {
+
+        element.textContent = text;
+
+        element.style.color = isError
+
+            ? "#b42318"
+
+            : "#218454";
+
+    }
+
+    // VALIDATE STUDENT ID
+
+    function validStudentId(id) {
+
+        return /^[A-Za-z0-9_-]{1,64}$/.test(id);
+
+    }
+
+    // RENDER STUDENT DETAILS
+
+    function renderStudent(response) {
+
+        const student = response.getElementsByTagNameNS(
+            NS, "student"
+        )[0];
+
+        if (!student) {
+
+            throw new Error("Invalid student response.");
+
+        }
+
+        const studentId = readField(
+            student, "studentId"
+        );
+
+        const name = readField(
+            student, "name"
+        );
+
+        if (!studentId || !name) {
+
+            throw new Error("Incomplete student response.");
+
+        }
+
+        resultContainer.replaceChildren();
+
+        const card =
+            document.createElement("article");
+
+        card.className = "course-card";
+
+        const icon =
+            document.createElement("span");
+
+        icon.className = "stat-icon blue";
+
+        icon.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7">
+
+                <circle cx="12" cy="8" r="4"/>
+
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+            </svg>
+        `;
+
+        const id =
+            document.createElement("span");
+
+        id.className = "course-code";
+
+        id.textContent = studentId;
+
+        const heading =
+            document.createElement("h2");
+
+        heading.textContent = name;
+
+        const status =
+            document.createElement("p");
+
+        status.textContent =
+            "Retrieved from SOAP API";
+
+        status.style.color = "#218454";
+
+        card.append(
+
+            icon,
+            id,
+            heading,
+            status
+
+        );
+
+        resultContainer.append(card);
+
+    }
+
+    // CREATE STUDENT
+
+    studentForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const data = new FormData(studentForm);
+
+        const studentId =
+            data.get("studentId").trim();
+
+        const name =
+            data.get("name").trim();
+
+        const button =
+            studentForm.querySelector("button");
+
+        if (!validStudentId(studentId)) {
+
+            showMessage(
+
+                createMessage,
+
+                "Invalid student ID.",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        if (!name || name.length > 120) {
+
+            showMessage(
+
+                createMessage,
+
+                "Please enter a valid student name.",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        button.disabled = true;
+
+        button.textContent = "Adding...";
+
+        searchMessage.textContent = "";
+
+        try {
+
+            const response = await soapRequest(
+
+                "CreateStudent",
+
+                {
+                    studentId: studentId,
+                    name: name
+                }
+
+            );
+
+            showMessage(
+
+                createMessage,
+
+                "Student successfully created through SOAP."
+
+            );
+
+            studentForm.reset();
+
+            searchForm.elements["studentId"].value =
+                studentId;
+
+            try {
+
+                renderStudent(response);
+
+            } catch (error) {
+
+                resultContainer.textContent =
+                    "Student details unavailable.";
+
+                showMessage(
+
+                    createMessage,
+
+                    "Student created, but details could not be displayed: "
+                    + error.message,
+
+                    true
+
+                );
+
+            }
+
+        } catch (error) {
+
+            showMessage(
+
+                createMessage,
+
+                error.message,
+
+                true
+
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent = "Add student";
+
+        }
+
+    });
+
+    // FIND STUDENT
+
+    searchForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const data = new FormData(searchForm);
+
+        const studentId =
+            data.get("studentId").trim();
+
+        const button =
+            searchForm.querySelector("button");
+
+        if (!validStudentId(studentId)) {
+
+            showMessage(
+
+                searchMessage,
+
+                "Invalid student ID.",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        button.disabled = true;
+
+        button.textContent = "Searching...";
+
+        createMessage.textContent = "";
+
+        resultContainer.textContent = "Searching...";
+
+        try {
+
+            const response = await soapRequest(
+
+                "GetStudent",
+
+                {
+                    studentId: studentId
+                }
+
+            );
+
+            renderStudent(response);
+
+            showMessage(
+
+                searchMessage,
+
+                "Student found successfully."
+
+            );
+
+        } catch (error) {
+
+            resultContainer.textContent =
+                "No student details available.";
+
+            showMessage(
+
+                searchMessage,
+
+                error.message,
+
+                true
+
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent = "Find student";
+
+        }
+
+    });
+
+</script>
+
+</body>
+
+</html>
