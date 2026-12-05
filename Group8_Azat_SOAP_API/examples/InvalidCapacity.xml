@@ -1,0 +1,1 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:r="https://group8.edu/course-registration"><soap:Header/><soap:Body><r:CreateCourseRequest><r:courseId>SENG315</r:courseId><r:title>Software Architectures</r:title><r:capacity>0</r:capacity></r:CreateCourseRequest></soap:Body></soap:Envelope>

@@ -1,0 +1,1 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:r="https://group8.edu/course-registration"><soap:Header/><soap:Body><r:GetRegistrationRequest><r:requestId>REPLACE_WITH_RETURNED_ID</r:requestId></r:GetRegistrationRequest></soap:Body></soap:Envelope>
