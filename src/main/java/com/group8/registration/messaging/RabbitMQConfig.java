@@ -67,9 +67,11 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public JacksonJsonMessageConverter messageConverter() {
-        return new JacksonJsonMessageConverter();
-    }
+public JacksonJsonMessageConverter messageConverter() {
+    return new JacksonJsonMessageConverter(
+            "com.group8.registration.messaging"
+    );
+}
 
     @Bean
     public RabbitListenerRetrySettingsCustomizer retryCustomizer() {

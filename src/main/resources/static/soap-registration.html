@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>UniRegister — Course Registration</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="content">
+
+    <div class="heading">
+        <div>
+            <div class="eyebrow">
+                UNIREGISTER · GROUP 8
+            </div>
+
+            <h1>Course Registration<span>.</span></h1>
+
+            <p>Submit and track your registration requests.</p>
+        </div>
+    </div>
+
+    <div class="notice">
+        SOAP API demo backend.
+        RabbitMQ and database integration are pending.
+    </div>
+
+    <!-- REGISTER COURSE -->
+
+    <article class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h2>Register for a course</h2>
+
+                <p>Submit a new registration request.</p>
+            </div>
+        </div>
+
+        <form id="registration-form" class="form inline-form">
+
+            <label>
+                Student ID
+
+                <input name="studentId"
+                       required
+                       maxlength="64"
+                       pattern="[A-Za-z0-9_\-]{1,64}"
+                       title="Letters, numbers, hyphens and underscores only."
+                       placeholder="S1001">
+            </label>
+
+            <label>
+                Course ID
+
+                <input name="courseId"
+                       required
+                       maxlength="64"
+                       pattern="[A-Za-z0-9_\-]{1,64}"
+                       title="Letters, numbers, hyphens and underscores only."
+                       placeholder="SENG315">
+            </label>
+
+            <button id="register-button"
+                    class="primary"
+                    type="submit">
+
+                Register course
+
+            </button>
+
+        </form>
+
+    </article>
+
+    <p id="register-message"
+       role="status"
+       aria-live="polite"
+       style="margin: 20px 0"></p>
+
+    <!-- CHECK REGISTRATION STATUS -->
+
+    <article class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h2>Registration status</h2>
+
+                <p>Track a request using its unique request ID.</p>
+            </div>
+        </div>
+
+        <form id="status-form" class="form inline-form">
+
+            <label>
+                Request ID
+
+                <input name="requestId"
+                       required
+                       maxlength="64"
+                       pattern="[A-Za-z0-9_\-]{1,64}"
+                       placeholder="Enter request ID">
+            </label>
+
+            <button id="status-button"
+                    class="primary"
+                    type="submit">
+
+                Check status
+
+            </button>
+
+        </form>
+
+    </article>
+
+    <p id="status-message"
+       role="status"
+       aria-live="polite"
+       style="margin: 20px 0"></p>
+
+    <!-- REGISTRATION RESULT -->
+
+    <div class="section-line">
+        <h2>Registration details</h2>
+    </div>
+
+    <article class="panel">
+
+        <div id="registration-result">
+
+            No registration selected.
+
+        </div>
+
+    </article>
+
+    <div class="section-line" style="margin-top: 24px">
+
+        <a href="soap-students.html">
+            Students
+        </a>
+
+        <a href="soap-courses.html">
+            Courses
+        </a>
+
+    </div>
+
+    <footer>
+        UniRegister
+        <span>·</span>
+        Group 8
+        <span>·</span>
+        Software Architectures
+    </footer>
+
+</div>
+
+<!-- SHARED SOAP CLIENT -->
+
+<script src="soap-api.js"></script>
+
+<script>
+
+    const registrationForm =
+        document.getElementById("registration-form");
+
+    const statusForm =
+        document.getElementById("status-form");
+
+    const registerButton =
+        document.getElementById("register-button");
+
+    const statusButton =
+        document.getElementById("status-button");
+
+    const registerMessage =
+        document.getElementById("register-message");
+
+    const statusMessage =
+        document.getElementById("status-message");
+
+    const resultContainer =
+        document.getElementById("registration-result");
+
+    let busy = false;
+
+    // DISPLAY MESSAGES
+
+    function showMessage(element, text, isError = false) {
+
+        element.textContent = text;
+
+        element.style.color = isError
+            ? "#b42318"
+            : "#218454";
+
+    }
+
+    // VALIDATE IDENTIFIERS
+
+    function validId(value) {
+
+        return /^[A-Za-z0-9_-]{1,64}$/.test(value);
+
+    }
+
+    // PREVENT CONCURRENT REQUESTS
+
+    function setBusy(value) {
+
+        busy = value;
+
+        registerButton.disabled = value;
+
+        statusButton.disabled = value;
+
+    }
+
+    // READ REGISTRATION RESPONSE
+
+    function readRegistration(response) {
+
+        const registration =
+            response.getElementsByTagNameNS(
+                NS, "registration"
+            )[0];
+
+        if (!registration) {
+
+            throw new Error(
+                "Invalid registration response."
+            );
+
+        }
+
+        const result = {
+
+            requestId: readField(
+                registration, "requestId"
+            ),
+
+            studentId: readField(
+                registration, "studentId"
+            ),
+
+            courseId: readField(
+                registration, "courseId"
+            ),
+
+            status: readField(
+                registration, "status"
+            ),
+
+            message: readField(
+                registration, "message"
+            )
+
+        };
+
+        if (
+            !result.requestId ||
+            !result.studentId ||
+            !result.courseId ||
+            !result.status
+        ) {
+
+            throw new Error(
+                "Incomplete registration response."
+            );
+
+        }
+
+        return result;
+
+    }
+
+    // RENDER REGISTRATION DETAILS
+
+    function renderRegistration(registration) {
+
+        resultContainer.replaceChildren();
+
+        const heading =
+            document.createElement("h2");
+
+        heading.textContent =
+            registration.status;
+
+        const colors = {
+
+            QUEUED: "#b7791f",
+
+            ENROLLED: "#218454",
+
+            REJECTED: "#b42318"
+
+        };
+
+        heading.style.color =
+            colors[registration.status] || "#555555";
+
+        const details = [
+
+            ["Request ID", registration.requestId],
+
+            ["Student ID", registration.studentId],
+
+            ["Course ID", registration.courseId],
+
+            ["Status", registration.status],
+
+            ["Message", registration.message]
+
+        ];
+
+        resultContainer.append(heading);
+
+        for (const [label, value] of details) {
+
+            const row =
+                document.createElement("p");
+
+            row.style.margin = "12px 0";
+
+            row.style.overflowWrap = "anywhere";
+
+            const title =
+                document.createElement("strong");
+
+            title.textContent = label + ": ";
+
+            const text =
+                document.createElement("span");
+
+            text.textContent = value;
+
+            row.append(title, text);
+
+            resultContainer.append(row);
+
+        }
+
+    }
+
+    // SUBMIT REGISTRATION
+
+    registrationForm.addEventListener(
+
+        "submit",
+
+        async event => {
+
+            event.preventDefault();
+
+            if (busy) return;
+
+            const data =
+                new FormData(registrationForm);
+
+            const studentId =
+                data.get("studentId").trim();
+
+            const courseId =
+                data.get("courseId").trim();
+
+            if (
+                !validId(studentId) ||
+                !validId(courseId)
+            ) {
+
+                showMessage(
+                    registerMessage,
+                    "Invalid student or course ID.",
+                    true
+                );
+
+                return;
+
+            }
+
+            setBusy(true);
+
+            registerButton.textContent =
+                "Submitting...";
+
+            statusMessage.textContent = "";
+
+            resultContainer.textContent =
+                "Submitting registration request...";
+
+            try {
+
+                const response = await soapRequest(
+
+                    "RegisterCourse",
+
+                    {
+                        studentId: studentId,
+                        courseId: courseId
+                    }
+
+                );
+
+                const registration =
+                    readRegistration(response);
+
+                renderRegistration(registration);
+
+                statusForm.elements["requestId"].value =
+                    registration.requestId;
+
+                showMessage(
+
+                    registerMessage,
+
+                    "Request received. Check registration status for the final result."
+
+                );
+
+            } catch (error) {
+
+                resultContainer.textContent =
+                    "Registration result unavailable.";
+
+                showMessage(
+
+                    registerMessage,
+
+                    error.message,
+
+                    true
+
+                );
+
+            } finally {
+
+                setBusy(false);
+
+                registerButton.textContent =
+                    "Register course";
+
+            }
+
+        }
+
+    );
+
+    // CHECK REGISTRATION STATUS
+
+    statusForm.addEventListener(
+
+        "submit",
+
+        async event => {
+
+            event.preventDefault();
+
+            if (busy) return;
+
+            const data =
+                new FormData(statusForm);
+
+            const requestId =
+                data.get("requestId").trim();
+
+            if (!validId(requestId)) {
+
+                showMessage(
+
+                    statusMessage,
+
+                    "Invalid request ID.",
+
+                    true
+
+                );
+
+                return;
+
+            }
+
+            setBusy(true);
+
+            statusButton.textContent =
+                "Checking...";
+
+            registerMessage.textContent = "";
+
+            resultContainer.textContent =
+                "Checking registration status...";
+
+            try {
+
+                const response = await soapRequest(
+
+                    "GetRegistration",
+
+                    {
+                        requestId: requestId
+                    }
+
+                );
+
+                const registration =
+                    readRegistration(response);
+
+                renderRegistration(registration);
+
+                showMessage(
+
+                    statusMessage,
+
+                    "Current status: " + registration.status,
+
+                    registration.status === "REJECTED"
+
+                );
+
+            } catch (error) {
+
+                resultContainer.textContent =
+                    "Registration status unavailable.";
+
+                showMessage(
+
+                    statusMessage,
+
+                    error.message,
+
+                    true
+
+                );
+
+            } finally {
+
+                setBusy(false);
+
+                statusButton.textContent =
+                    "Check status";
+
+            }
+
+        }
+
+    );
+
+</script>
+
+</body>
+
+</html>

@@ -1,690 +1,463 @@
-
 'use strict';
 
-// Local preview only.
-// SOAP integration will be added after the backend is ready.
-
+// SOAP workspace. The server is the source of truth.
 const $ = id => document.getElementById(id);
-
-const key = 'uniregister-premium-demo-v1';
-
-const seed = () => ({
-    students: [
-        {id: 101, name: 'Alex Morgan', email: 'alex@example.com'},
-        {id: 102, name: 'Jamie Lee', email: 'jamie@example.com'},
-        {id: 103, name: 'Taylor Reed', email: 'taylor@example.com'}
-    ],
-
-    courses: [
-        {
-            id: 1,
-            code: 'SENG315',
-            name: 'Software Architectures',
-            capacity: 3
-        },
-        {
-            id: 2,
-            code: 'SENG311',
-            name: 'Software Testing',
-            capacity: 4
-        },
-        {
-            id: 3,
-            code: 'SENG221',
-            name: 'Database Systems',
-            capacity: 1
-        }
-    ],
-
-    enrollments: [
-        {student: 101, course: 1},
-        {student: 102, course: 3}
-    ],
-
-    requests: [
-        {
-            id: 1001,
-            student: 101,
-            course: 1,
-            action: 'REGISTER',
-            status: 'Completed',
-            result: 'Enrollment completed'
-        },
-        {
-            id: 1002,
-            student: 102,
-            course: 3,
-            action: 'REGISTER',
-            status: 'Completed',
-            result: 'Enrollment completed'
-        },
-        {
-            id: 1003,
-            student: 103,
-            course: 3,
-            action: 'REGISTER',
-            status: 'Rejected',
-            result: 'Course is full'
-        }
-    ],
-
-    nextRequest: 1004,
-    nextCourse: 4
-});
-
-let state;
-
-try {
-    state = JSON.parse(localStorage.getItem(key)) || seed();
-} catch {
-    state = seed();
-}
-
-// HELPER FUNCTIONS
-
-const esc = x => String(x ?? '').replace(
-    /[&<>"']/g,
-    c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[c])
-);
-
-const save = () => {
-    try {
-        localStorage.setItem(key, JSON.stringify(state));
-    } catch {}
-};
-
-const student = id =>
-    state.students.find(s => s.id === id);
-
-const course = id =>
-    state.courses.find(c => c.id === id);
-
-const used = id =>
-    state.enrollments.filter(e => e.course === id).length;
-
-const match = (q, ...values) =>
-    values.some(v =>
-        String(v ?? '').toLowerCase().includes(q.toLowerCase())
-    );
-
-const empty = (n, msg) =>
-    `<tr><td colspan="${n}" class="empty">${esc(msg)}</td></tr>`;
-
-const pill = s =>
-    `<span class="pill ${esc(s.toLowerCase())}">${esc(s)}</span>`;
-
-// NOTIFICATION
-
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+const validId = x =>
+    /^[1-9][0-9]{0,18}$/.test(x) &&
+    BigInt(x) <= 9223372036854775807n;
+const match = (q, ...values) => values.some(v => String(v ?? '').toLowerCase().includes(q.toLowerCase()));
+const empty = (n, msg) => `<tr><td colspan="${n}" class="empty">${esc(msg)}</td></tr>`;
+const pill = s => `<span class="pill ${({QUEUED:'pending',ENROLLED:'completed',REJECTED:'rejected',DROPPED:'completed',UNAVAILABLE:'pending'})[s] || ''}">${esc(s)}</span>`;
+const students = new Map();
+const requests = new Map();
+let courses = null;
+let catalogError = '';
+let busy = false;
 let toastTimer;
+const storageKey = 'uniregister-soap-request-ids-v1';
 
+// Store only server-issued / successfully retrieved request IDs, never fabricated statuses.
+try {
+    const ids = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(ids)) for (const id of ids) {
+        if (typeof id === 'string' && validId(id)) requests.set(id, {id, status:'UNAVAILABLE', message:'Not yet refreshed'});
+    }
+} catch {}
+function saveIds() {
+    try { sessionStorage.setItem(storageKey, JSON.stringify([...requests.keys()])); } catch {}
+}
 function toast(msg, error = false) {
     const t = $('toast');
-
     t.textContent = msg;
     t.className = error ? 'show error' : 'show';
-
     clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-        t.className = '';
-    }, 3300);
+    toastTimer = setTimeout(() => t.className = '', 5500);
 }
-
-// NAVIGATION
-
+function connection(label) { $('connection').textContent = label; }
 function go(id) {
     const target = $(id);
-
-    if (!target || !target.classList.contains('page')) {
-        return;
-    }
-
-    document.querySelectorAll('.page').forEach(p => {
-        p.classList.toggle('active', p === target);
-    });
-
+    if (!target || !target.classList.contains('page')) return;
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p === target));
     document.querySelectorAll('.nav-button').forEach(b => {
         const active = b.dataset.page === id;
-
         b.classList.toggle('active', active);
-
-        if (active) {
-            b.setAttribute('aria-current', 'page');
-        } else {
-            b.removeAttribute('aria-current');
-        }
+        if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-
-    $('crumb').textContent = document.querySelector(
-        `.nav-button[data-page="${id}"]`
-    ).textContent.trim();
-
-    if (location.hash !== `#${id}`) {
-        history.replaceState(null, '', `#${id}`);
-    }
-
+    $('crumb').textContent = document.querySelector(`.nav-button[data-page="${id}"]`).textContent.trim();
+    if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
     window.scrollTo(0, 0);
+    if (id === 'my-courses' &&
+    validId($('my-student').value.trim())) {
+    run(loadMyCourses);
 }
+}
+function child(response, name) {
+    const node = response.getElementsByTagNameNS(NS, name)[0];
+    if (!node) throw new Error(`Missing ${name} in SOAP response`);
+    return node;
+}
+function parseStudent(response) {
+    const s = response.localName === 'student'
+        ? response
+        : child(response, 'student');
 
-// SELECT OPTIONS
+    const id = readField(s, 'studentId');
+    const name = readField(s, 'name');
+    const email = readField(s, 'email');
 
-function options(id, items, label) {
-    const el = $(id);
-    const old = el.value;
+    if (!validId(id) || !name || !email)
+        throw new Error('Invalid student response');
 
-    el.innerHTML =
-        '<option value="">Choose ' +
-        (id.includes('course') ? 'a course' : 'a student') +
-        '</option>' +
-        items.map(x =>
-            `<option value="${x.id}">${esc(label(x))}</option>`
-        ).join('');
+    return {id, name, email};
+}
+function parseCourse(c) {
+    const id = readField(c,'courseId'), name = readField(c,'title');
+    const rawCapacity = readField(c,'capacity'), rawEnrolled = readField(c,'enrolled');
+    const capacity = Number(rawCapacity), enrolled = Number(rawEnrolled);
+    if (!validId(id) || !name || !rawCapacity || !rawEnrolled || !Number.isInteger(capacity) || capacity < 1 || capacity > 10000 || !Number.isInteger(enrolled) || enrolled < 0 || enrolled > capacity) throw new Error('Invalid course response');
+    return {id, name, capacity, enrolled};
+}
+function parseRegistration(response) {
+    const r = response.localName === 'registration'
+        ? response
+        : child(response, 'registration');
 
-    if (items.some(x => String(x.id) === old)) {
-        el.value = old;
-    } else if (id === 'my-student' && items.length) {
-        el.value = String(items[0].id);
+    const id = readField(r, 'requestId');
+    const student = readField(r, 'studentId');
+    const course = readField(r, 'courseId');
+    const status = readField(r, 'status');
+    const message = readField(r, 'message');
+    const action = readField(r, 'action');
+
+    if (![id, student, course].every(validId) ||
+        !['QUEUED', 'ENROLLED', 'REJECTED', 'DROPPED'].includes(status)) {
+        throw new Error('Invalid registration response');
     }
+
+    return {id, student, course, status, message, action};
 }
-
-// STUDENT DIRECTORY
-
+const courseById = id => courses?.find(c => c.id === id);
 function renderStudents() {
     const q = $('student-search').value;
 
-    const rows = state.students.filter(s =>
-        match(q, s.id, s.name, s.email)
+    const rows = [...students.values()].filter(
+        s => match(q, s.id, s.name, s.email)
     );
 
     $('student-total').textContent =
-        `${rows.length} of ${state.students.length} records`;
+        `${rows.length} of ${students.size} students`;
 
     $('student-rows').innerHTML = rows.map(s => `
         <tr>
-            <td>${s.id}</td>
+            <td>${esc(s.id)}</td>
             <td><b>${esc(s.name)}</b></td>
             <td>${esc(s.email)}</td>
         </tr>
     `).join('') || empty(3, 'No matching students.');
 }
-
-// COURSE CATALOG
-
 function renderCourses() {
     const q = $('course-search').value;
-
-    $('course-cards').innerHTML = state.courses
-        .filter(c => match(q, c.code, c.name))
-        .map(c => {
-
-            const n = used(c.id);
-            const left = c.capacity - n;
-
-            return `
-                <article class="course-card">
-
-                    <span class="stat-icon blue">
-                        <svg><use href="#i-book"/></svg>
-                    </span>
-
-                    <span class="course-code">
-                        ${esc(c.code)}
-                    </span>
-
-                    <h2>${esc(c.name)}</h2>
-
-                    <div class="capacity">
-                        <span>${n} / ${c.capacity} enrolled</span>
-                        <b>${left} open</b>
-                    </div>
-
-                    <div class="progress"
-                         role="progressbar"
-                         aria-label="Enrollment capacity"
-                         aria-valuenow="${n}"
-                         aria-valuemin="0"
-                         aria-valuemax="${c.capacity}">
-
-                        <span style="width:${100 * n / c.capacity}%"></span>
-
-                    </div>
-
-                    <button class="secondary" data-register="${c.id}">
-                        Select course →
-                    </button>
-
-                </article>
-            `;
-        }).join('') || '<p class="empty">No matching courses.</p>';
+    $('course-cards').innerHTML = courses === null
+        ? `<p class="empty">${esc(catalogError || 'Loading course catalog…')}</p>`
+        : courses.filter(c => match(q,c.id,c.name)).map(c => `
+        <article class="course-card">
+            <span class="stat-icon blue"><svg><use href="#i-book"/></svg></span>
+            <span class="course-code">${esc(c.id)}</span><h2>${esc(c.name)}</h2>
+            <div class="capacity"><span>${c.enrolled} / ${c.capacity} enrolled</span><b>${c.capacity-c.enrolled} open</b></div>
+            <div class="progress" role="progressbar" aria-label="Enrollment capacity" aria-valuenow="${c.enrolled}" aria-valuemin="0" aria-valuemax="${c.capacity}"><span style="width:${100*c.enrolled/c.capacity}%"></span></div>
+            <button class="secondary" data-register="${esc(c.id)}">Select course →</button>
+        </article>`).join('') || '<p class="empty">No matching courses.</p>';
 }
+let activeEnrollments = [];
 
-// MY COURSES
+async function loadMyCourses() {
+    const studentId = $('my-student').value.trim();
+
+    if (!validId(studentId))
+        throw new Error('Enter a valid student ID.');
+
+    activeEnrollments = [];
+    renderMy();
+
+    const response = await soapRequest(
+        'ListStudentRegistrations',
+        {studentId}
+    );
+
+    activeEnrollments = [
+        ...response.getElementsByTagNameNS(NS, 'registration')
+    ].map(parseRegistration);
+
+    renderMy();
+}
 
 function renderMy() {
-    const id = Number($('my-student').value);
+    const id = $('my-student').value.trim();
 
-    $('my-rows').innerHTML = state.enrollments
-        .filter(e => e.student === id)
-        .map(e => {
+    const rows = activeEnrollments.filter(
+        r => r.status === 'ENROLLED' && r.student === id
+    );
 
-            const c = course(e.course);
-
-            return `
-                <tr>
-                    <td><b>${esc(c.code)}</b></td>
-                    <td>${esc(c.name)}</td>
-                    <td>${pill('Completed')}</td>
-                    <td>
-                        <button class="danger-button" data-drop="${c.id}">
-                            Drop course
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('') || empty(4, 'No active enrollments.');
-}
-
-// REQUEST HISTORY
-
-function renderRequests() {
-    const q = $('request-search').value;
-    const f = $('status-filter').value;
-
-    const rows = [...state.requests]
-        .reverse()
-        .filter(r =>
-            (f === 'all' || r.status === f) &&
-            match(
-                q,
-                r.id,
-                r.student,
-                student(r.student)?.name,
-                course(r.course)?.code,
-                r.action
-            )
-        );
-
-    $('request-total').textContent =
-        `${rows.length} of ${state.requests.length} requests`;
-
-    $('request-rows').innerHTML = rows.map(r => `
+    $('my-rows').innerHTML = rows.map(r => `
         <tr>
-            <td><b>#${r.id}</b></td>
-            <td>${esc(student(r.student)?.name || r.student)}</td>
-            <td>${esc(course(r.course)?.code || r.course)}</td>
-            <td>${esc(r.action)}</td>
+            <td><b>${esc(r.course)}</b></td>
+            <td>${esc(courseById(r.course)?.name || '—')}</td>
             <td>${pill(r.status)}</td>
-            <td>${esc(r.result)}</td>
+            <td>${esc(r.id)}</td>
+            <td>
+                <button type="button" class="secondary"
+                    data-drop="${esc(r.course)}"
+                    data-student="${esc(r.student)}">
+                    Drop course
+                </button>
+            </td>
         </tr>
-    `).join('') || empty(6, 'No matching requests.');
+    `).join('') || empty(5, 'Load courses using your student ID.');
 }
-
-// CAPACITY INFORMATION
-
-function hint() {
-    const c = course(Number($('register-course').value));
-
-    $('seat-hint').textContent = c
-        ? `${c.capacity - used(c.id)} of ${c.capacity} seats available. Capacity is checked when processing.`
-        : 'Select a course to view capacity.';
+function renderRequests() {
+    const q = $('request-search').value, f = $('status-filter').value;
+    const rows = [...requests.values()].reverse().filter(r => (f==='all'||r.status===f) && match(q,r.id,r.student,students.get(r.student)?.name,r.course,r.status));
+    $('request-total').textContent = `${rows.length} of ${requests.size} tracked requests`;
+    $('request-rows').innerHTML = rows.map(r => `<tr><td><b>${esc(r.id)}</b><br><button type="button" class="text-button" data-check="${esc(r.id)}">Check status</button></td><td>${esc(students.get(r.student)?.name || r.student || '—')}</td><td>${esc(r.course || '—')}</td><td>${esc(r.action || '—')}</td><td>${pill(r.status)}</td><td>${esc(r.message)}</td></tr>`).join('') || empty(6,'No matching tracked requests.');
 }
-
-// DASHBOARD
-
-function render() {
-    $('student-count').textContent = state.students.length;
-
-    $('course-count').textContent = state.courses.length;
-
-    $('pending-count').textContent = state.requests.filter(
-        r => r.status === 'Pending'
-    ).length;
-
-    $('registration-count').textContent =
-        state.enrollments.length;
-
-    $('recent').innerHTML = [...state.requests]
-        .reverse()
-        .slice(0, 4)
-        .map(r => `
-            <div class="activity">
-
-                <span class="stat-icon ${r.status === 'Rejected' ? 'amber' : 'blue'}">
-                    <svg>
-                        <use href="#i-${r.status === 'Pending' ? 'clock' : 'book'}"/>
-                    </svg>
-                </span>
-
-                <div>
-                    <b>
-                        ${esc(course(r.course)?.code || r.course)}
-                        · ${esc(r.action === 'DROP' ? 'Drop' : 'Registration')}
-                    </b>
-
-                    <small>
-                        #${r.id} · ${esc(student(r.student)?.name || r.student)}
-                    </small>
-                </div>
-
-                ${pill(r.status)}
-
-            </div>
-        `).join('') || '<p class="empty">No requests yet.</p>';
-
-    options(
-        'register-student',
-        state.students,
-        s => `${s.name} · ${s.id}`
-    );
-
-    options(
-        'my-student',
-        state.students,
-        s => `${s.name} · ${s.id}`
-    );
-
-    options(
-        'register-course',
-        state.courses,
-        c => `${c.code} — ${c.name}`
-    );
-
-    renderStudents();
-    renderCourses();
-    renderMy();
-    renderRequests();
+function renderOptions() {
+    const el = $('register-course'), old = el.value;
+    el.innerHTML = '<option value="">Choose a course</option>' + (courses || []).map(c => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.name)}</option>`).join('');
+    if (courseById(old)) el.value = old;
     hint();
 }
+function hint() {
+    const c = courseById($('register-course').value);
+    $('seat-hint').textContent = c ? `${c.capacity-c.enrolled} of ${c.capacity} seats available at last refresh. The server checks capacity when processing.` : 'Select a course to view capacity.';
+}
+function render() {
+    $('student-count').textContent = students.size;
+    $('course-count').textContent = courses === null ? '—' : courses.length;
+    $('pending-count').textContent = [...requests.values()].some(r=>r.status==='UNAVAILABLE') ? '—' : [...requests.values()].filter(r=>r.status==='QUEUED').length;
+    $('registration-count').textContent = courses === null ? '—' : courses.reduce((sum,c)=>sum+c.enrolled,0);
+    $('recent').innerHTML = [...requests.values()].reverse().slice(0,4).map(r=>`<div class="activity"><span class="stat-icon blue"><svg><use href="#i-clock"/></svg></span><div><b>${esc(r.course || 'Request')} · Registration</b><small>${esc(r.id)}</small></div>${pill(r.status)}</div>`).join('') || '<p class="empty">No tracked requests yet.</p>';
+    renderStudents(); renderCourses(); renderMy(); renderRequests(); renderOptions();
+}
+async function loadStudents() {
+    const response = await soapRequest('ListStudents');
 
-function persist() {
-    save();
+    const list = [
+        ...response.getElementsByTagNameNS(NS, 'student')
+    ].map(parseStudent);
+
+    students.clear();
+
+    for (const s of list) {
+        students.set(s.id, s);
+    }
+
     render();
 }
-
-// SIMULATED ASYNCHRONOUS PROCESSING
-
-const timers = new Map();
-
-function schedule(id) {
-    if (timers.has(id)) {
-        return;
-    }
-
-    timers.set(id, setTimeout(() => {
-
-        timers.delete(id);
-
-        const r = state.requests.find(r => r.id === id);
-
-        if (!r || r.status !== 'Pending') {
-            return;
-        }
-
-        const c = course(r.course);
-        const s = student(r.student);
-
-        const i = state.enrollments.findIndex(e =>
-            e.student === r.student &&
-            e.course === r.course
+async function checkRequest(id) {
+    try {
+        const r = parseRegistration(
+            await soapRequest('GetRegistration', {
+                requestId: id
+            })
         );
 
-        let err = '';
+        if (r.id !== id)
+            throw new Error('Request ID mismatch');
 
-        if (!s || !c) {
+        requests.set(id, r);
+        saveIds();
 
-            err = 'Student or course not found';
-
-        } else if (r.action === 'REGISTER') {
-
-            if (i >= 0) {
-                err = 'Already enrolled';
-
-            } else if (used(c.id) >= c.capacity) {
-                err = 'Course is full';
-
-            } else {
-                state.enrollments.push({
-                    student: r.student,
-                    course: r.course
-                });
-            }
-
-        } else if (r.action === 'DROP') {
-
-            if (i < 0) {
-                err = 'No active enrollment';
-
-            } else {
-                state.enrollments.splice(i, 1);
-            }
-
-        } else {
-
-            err = 'Invalid action';
-
-        }
-
-        r.status = err ? 'Rejected' : 'Completed';
-
-        r.result = err || (
-            r.action === 'DROP'
-                ? 'Course dropped'
-                : 'Enrollment completed'
-        );
-
-        persist();
-
-        toast(`#${id} · ${r.result}`, !!err);
-
-    }, 1600));
-}
-
-// SUBMIT REGISTRATION OR DROP REQUEST
-
-function submit(studentId, courseId, action) {
-
-    if (!student(studentId) || !course(courseId)) {
-        toast('Choose a valid student and course.', true);
-        return;
-    }
-
-    const r = {
-        id: state.nextRequest++,
-        student: studentId,
-        course: courseId,
-        action: action,
-        status: 'Pending',
-        result: 'Awaiting simulated processing'
-    };
-
-    state.requests.push(r);
-
-    persist();
-    schedule(r.id);
-    go('status');
-
-    toast(`Request #${r.id} submitted in demo mode.`);
-}
-
-// BUTTON EVENTS
-
-document.addEventListener('click', e => {
-
-    const b = e.target.closest(
-        '[data-page],[data-go],[data-register],[data-drop]'
-    );
-
-    if (!b) {
-        return;
-    }
-
-    e.preventDefault();
-
-    if (b.dataset.page || b.dataset.go) {
-
-        go(b.dataset.page || b.dataset.go);
-
-    } else if (b.dataset.register) {
-
-        go('registration');
-
-        $('register-course').value = b.dataset.register;
-
-        hint();
-
-    } else if (b.dataset.drop) {
-
-        if (confirm('Submit a demo drop request for this course?')) {
-
-            submit(
-                Number($('my-student').value),
-                Number(b.dataset.drop),
-                'DROP'
+        if (r.status === 'DROPPED') {
+            activeEnrollments = activeEnrollments.filter(
+                e => !(e.student === r.student &&
+                       e.course === r.course)
             );
         }
+
+        return r;
+
+    } catch (e) {
+        if (requests.has(id))
+            requests.set(id, {
+                ...requests.get(id),
+                status: 'UNAVAILABLE',
+                message: e.message
+            });
+
+        throw e;
+    } finally {
+        render();
     }
-});
+}
 
-// ADD STUDENT
+async function refreshRequests() {
+    const response = await soapRequest(
+        'ListRegistrationRequests'
+    );
 
-$('student-form').addEventListener('submit', e => {
+    const list = [
+        ...response.getElementsByTagNameNS(NS, 'registration')
+    ].map(parseRegistration);
 
-    e.preventDefault();
+    requests.clear();
 
-    const f = new FormData(e.target);
-
-    const id = Number(f.get('id'));
-    const name = f.get('name').trim();
-    const email = f.get('email').trim();
-
-    if (!Number.isSafeInteger(id) || id <= 0 || !name || !email) {
-        toast('Enter valid student details.', true);
-        return;
-    }
-
-    if (
-        student(id) ||
-        state.students.some(
-            s => s.email.toLowerCase() === email.toLowerCase()
-        )
-    ) {
-        toast('Student ID or email already exists.', true);
-        return;
-    }
-
-    state.students.push({id, name, email});
-
-    e.target.reset();
-
-    persist();
-
-    toast('Student added to demo data.');
-});
-
-// ADD COURSE
-
-$('course-form').addEventListener('submit', e => {
-
-    e.preventDefault();
-
-    const f = new FormData(e.target);
-
-    const code = f.get('code').trim().toUpperCase();
-    const name = f.get('name').trim();
-    const capacity = Number(f.get('capacity'));
-
-    if (
-        !code ||
-        !name ||
-        !Number.isInteger(capacity) ||
-        capacity < 1 ||
-        capacity > 10000
-    ) {
-        toast('Enter valid course details.', true);
-        return;
+    for (const r of list) {
+        requests.set(r.id, r);
     }
 
-    if (state.courses.some(c => c.code === code)) {
-        toast('Course code already exists.', true);
-        return;
-    }
+    saveIds();
+    render();
 
-    state.courses.push({
-        id: state.nextCourse++,
-        code,
-        name,
-        capacity
+    return 0;
+}
+
+async function loadCourses() {
+    try {
+        const response = await soapRequest('ListCourses');
+
+        courses = [
+            ...response.getElementsByTagNameNS(NS, 'course')
+        ].map(parseCourse);
+
+        catalogError = '';
+        connection('SOAP connected');
+
+    } catch (e) {
+        courses = null;
+        catalogError = 'Course catalog unavailable: ' + e.message;
+        connection('API catalog unavailable');
+        throw e;
+
+    } finally {
+        render();
+    }
+}
+async function refreshAll() {
+    const results = await Promise.allSettled([
+        loadStudents(),
+        loadCourses(),
+        refreshRequests()
+    ]);
+
+    const names = ['Students', 'Courses', 'Requests'];
+
+    const errors = results.flatMap((result, i) => {
+        if (result.status === 'rejected') {
+            console.error(names[i], result.reason);
+            return [`${names[i]}: ${result.reason.message}`];
+        }
+        return [];
     });
 
-    e.target.reset();
+    if (errors.length) {
+        toast(errors.join(' | '), true);
+    } else {
+        toast('All data refreshed successfully.');
+    }
+}
+// One active operation at a time; never automatically repeat a write.
+async function run(action, button) {
+    if (busy) return;
+    busy = true;
+    if (button) button.disabled = true;
+    try { await action(); }
+    catch (e) { toast(e.message || 'SOAP request failed',true); }
+    finally { busy = false; if (button) button.disabled = false; }
+}
+function bindForm(id, action) {
+    $(id).addEventListener('submit',e=>{
+        e.preventDefault();
+        const form = e.currentTarget, data = new FormData(form);
+        run(()=>action(form,data),form.querySelector('[type="submit"]'));
+    });
+}
+function getId(data,key) {
+    const id = String(data.get(key) || '').trim();
+    if (!validId(id)) throw new Error('Enter a valid positive numeric ID.');
+    return id;
+}
+function getText(data,key) {
+    const text = String(data.get(key) || '').trim();
+    if (!text || text.length>120) throw new Error('Enter a name or title of 1–120 characters.');
+    return text;
+}
+bindForm('student-form',async(form,data)=>{
+    const id=getId(data,'id');
+    const name=getText(data,'name');
+    const email=String(data.get('email') || '').trim();
 
-    persist();
+    if(!email || email.length>254)
+        throw new Error('Enter a valid email address.');
 
-    toast('Course added to demo data.');
+    const s=parseStudent(await soapRequest('CreateStudent',{
+        studentId:id,
+        name,
+        email
+    }));
+
+    if(s.id!==id) throw new Error('Student ID mismatch');
+    students.set(s.id,s);
+    form.reset();
+    $('register-student').value=s.id;
+    render();
+    toast('Student created through SOAP.');
 });
 
-// REGISTER STUDENT
+bindForm('student-lookup', async (form, data) => {
+    const id = getId(data, 'studentId');
 
-$('registration-form').addEventListener('submit', e => {
+    await loadStudents();
 
-    e.preventDefault();
+    const student = students.get(id);
 
-    submit(
-        Number($('register-student').value),
-        Number($('register-course').value),
-        'REGISTER'
-    );
-});
-
-// SEARCH AND FILTER EVENTS
-
-$('student-search').addEventListener('input', renderStudents);
-
-$('course-search').addEventListener('input', renderCourses);
-
-$('my-student').addEventListener('change', renderMy);
-
-$('register-course').addEventListener('change', hint);
-
-$('request-search').addEventListener('input', renderRequests);
-
-$('status-filter').addEventListener('change', renderRequests);
-
-// RESET DEMO
-
-$('reset-demo').addEventListener('click', () => {
-
-    if (!confirm('Reset all local demo changes?')) {
-        return;
+    if (!student) {
+        throw new Error(`Student ${id} not found.`);
     }
 
-    timers.forEach(clearTimeout);
-    timers.clear();
+    $('student-search').value = id;
+    $('register-student').value = student.id;
 
-    state = seed();
-
-    persist();
-    go('dashboard');
-
-    toast('Demo data reset.');
+    render();
+    toast(`Student found: ${student.name}`);
 });
 
-// INITIALIZATION
+bindForm('course-form',async(form,data)=>{
+    const id=getId(data,'code'), title=getText(data,'name'), capacity=Number(data.get('capacity'));
+    if(!Number.isInteger(capacity)||capacity<1||capacity>10000) throw new Error('Capacity must be between 1 and 10000.');
+    const c=parseCourse(child(await soapRequest('CreateCourse',{courseId:id,title,capacity}),'course'));
+    if(c.id!==id) throw new Error('Course ID mismatch');
+    form.reset();
+    try { await loadCourses(); toast('Course created through SOAP.'); }
+    catch(e) { toast('Course created, but catalog refresh failed: '+e.message,true); }
+});
+bindForm('registration-form',async(form,data)=>{
+    const studentId=getId(data,'student'), courseId=getId(data,'course');
+    let r;
+    try {
+        r=parseRegistration(await soapRequest('RegisterCourse',{studentId,courseId}));
+        if(r.student!==studentId||r.course!==courseId) throw new Error('Registration response mismatch');
+    } catch(e) { throw new Error(e.message+' — If the outcome is uncertain, do not blindly resubmit.'); }
+    requests.set(r.id,r); saveIds(); $('request-lookup').elements.requestId.value=r.id;
+    render(); go('status'); toast(`Request ${r.status}: ${r.id}`);
+});
+bindForm('request-lookup',async(form,data)=>{
+    const r=await checkRequest(getId(data,'requestId'));
+    try { await loadCourses(); } catch(e) { toast(`Status: ${r.status}. Catalog refresh failed: ${e.message}`,true); return; }
+    toast(`Current status: ${r.status}`,r.status==='REJECTED');
+});
+document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-page],[data-go],[data-register],[data-check]');
+    if(!b) return;
+    e.preventDefault();
+    if(b.dataset.page||b.dataset.go) go(b.dataset.page||b.dataset.go);
+    else if(b.dataset.register) { go('registration'); $('register-course').value=b.dataset.register; hint(); }
+    else if(b.dataset.check) {
+        const id=b.dataset.check; $('request-lookup').elements.requestId.value=id;
+        run(async()=>{const r=await checkRequest(id); await loadCourses(); toast(`Current status: ${r.status}`,r.status==='REJECTED');},b);
+    }
+});
+$('refresh-all').addEventListener('click',e=>run(refreshAll,e.currentTarget));
+$('refresh-courses').addEventListener('click',e=>run(async()=>{await loadCourses(); toast('Course catalog refreshed.');},e.currentTarget));
+$('refresh-requests').addEventListener('click',e=>run(refreshAll,e.currentTarget));
+$('student-search').addEventListener('input',renderStudents);
+$('course-search').addEventListener('input',renderCourses);
+$('my-student').addEventListener('input',renderMy);
+$('register-course').addEventListener('change',hint);
+$('request-search').addEventListener('input',renderRequests);
+$('status-filter').addEventListener('change',renderRequests);
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'dashboard'));
+render(); go(location.hash.slice(1)||'dashboard'); run(refreshAll);
 
-window.addEventListener('hashchange', () => {
-    go(location.hash.slice(1) || 'dashboard');
+$('load-my-courses').addEventListener('click', e => {
+    run(loadMyCourses, e.currentTarget);
 });
 
-render();
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-drop]');
+    if (!b) return;
 
-go(location.hash.slice(1) || 'dashboard');
+    if (!confirm('Are you sure you want to drop this course?'))
+        return;
 
-state.requests
-    .filter(r => r.status === 'Pending')
-    .forEach(r => schedule(r.id));
+    run(async () => {
+        const r = parseRegistration(
+            await soapRequest('DropCourse', {
+                studentId: b.dataset.student,
+                courseId: b.dataset.drop
+            })
+        );
+
+        requests.set(r.id, r);
+        saveIds();
+
+        $('request-lookup').elements.requestId.value = r.id;
+
+        render();
+        go('status');
+
+        toast(`Drop request: ${r.status}`);
+    }, b);
+});

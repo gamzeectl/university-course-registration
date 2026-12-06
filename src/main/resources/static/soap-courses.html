@@ -1,0 +1,515 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>UniRegister — SOAP Integration</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="content">
+
+    <div class="heading">
+
+        <div>
+
+            <div class="eyebrow">
+                UNIREGISTER · GROUP 8
+            </div>
+
+            <h1>Courses<span>.</span></h1>
+
+            <p>SOAP API integration preview</p>
+
+        </div>
+
+    </div>
+
+    <div class="notice">
+        SOAP API demo backend.
+        Database integration is pending.
+    </div>
+
+    <!-- ADD COURSE -->
+
+    <article class="panel">
+
+        <div class="panel-head">
+
+            <div>
+                <h2>Add course</h2>
+                <p>Create a new course through the SOAP API.</p>
+            </div>
+
+        </div>
+
+        <form id="course-form" class="form inline-form">
+
+            <label>
+
+                Course code
+
+                <input name="code"
+                       required
+                       maxlength="64"
+                       pattern="[A-Za-z0-9_\-]{1,64}"
+                       title="Use only letters, numbers, hyphens and underscores. No spaces allowed."
+                       placeholder="SENG315">
+
+            </label>
+
+            <label>
+
+                Course name
+
+                <input name="title"
+                       required
+                       maxlength="120"
+                       placeholder="Software Architectures">
+
+            </label>
+
+            <label>
+
+                Capacity
+
+                <input name="capacity"
+                       type="number"
+                       min="1"
+                       max="10000"
+                       step="1"
+                       required
+                       placeholder="30">
+
+            </label>
+
+            <button class="primary" type="submit">
+
+                Add course
+
+            </button>
+
+        </form>
+
+    </article>
+
+    <!-- SUCCESS AND ERROR MESSAGES -->
+
+    <p id="message"
+       role="status"
+       aria-live="polite"
+       style="margin: 20px 0">
+
+    </p>
+
+    <!-- COURSE CATALOG -->
+
+    <div class="section-line">
+
+        <h2>Course catalog</h2>
+
+        <button id="refresh"
+                type="button"
+                class="secondary">
+
+            Refresh
+
+        </button>
+
+    </div>
+
+    <div id="course-cards" class="course-grid"></div>
+
+    <footer>
+
+        UniRegister
+        <span>·</span>
+        Group 8
+        <span>·</span>
+        Software Architectures
+
+    </footer>
+
+</div>
+
+<!-- SHARED SOAP CLIENT -->
+
+<script src="soap-api.js"></script>
+
+<script>
+
+    const message = document.getElementById("message");
+
+    const form = document.getElementById("course-form");
+
+    const refreshButton = document.getElementById("refresh");
+
+    // DISPLAY MESSAGE
+
+    function showMessage(text, isError = false) {
+
+        message.textContent = text;
+
+        message.style.color = isError
+            ? "#b42318"
+            : "#218454";
+
+    }
+
+    // LOAD COURSES FROM SOAP API
+
+    async function loadCourses() {
+
+        const catalog =
+            document.getElementById("course-cards");
+
+        const response =
+            await soapRequest("ListCourses");
+
+        const courses = Array.from(
+            response.getElementsByTagNameNS(
+                NS, "course"
+            )
+        );
+
+        catalog.replaceChildren();
+
+        if (!courses.length) {
+
+            catalog.textContent =
+                "No courses available.";
+
+            return;
+
+        }
+
+        for (const course of courses) {
+
+            const id = readField(
+                course, "courseId"
+            );
+
+            const title = readField(
+                course, "title"
+            );
+
+            const capacity = Number(
+                readField(course, "capacity")
+            );
+
+            const enrolled = Number(
+                readField(course, "enrolled")
+            );
+
+            // CREATE COURSE CARD
+
+            const card =
+                document.createElement("article");
+
+            card.className = "course-card";
+
+            // COURSE ICON
+
+            const icon =
+                document.createElement("span");
+
+            icon.className = "stat-icon blue";
+
+            icon.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor">
+
+                    <path d="M12 6C9 3 5 3 3 4v15c3-1 6-1 9 2 3-3 6-1 9-2V4c-2-1-6-1-9 2v15"/>
+
+                </svg>
+            `;
+
+            // COURSE CODE
+
+            const code =
+                document.createElement("span");
+
+            code.className = "course-code";
+
+            code.textContent = id;
+
+            // COURSE NAME
+
+            const heading =
+                document.createElement("h2");
+
+            heading.textContent = title;
+
+            // CAPACITY INFORMATION
+
+            const capacityRow =
+                document.createElement("div");
+
+            capacityRow.className = "capacity";
+
+            const seats =
+                document.createElement("span");
+
+            seats.textContent =
+                `${enrolled} / ${capacity} enrolled`;
+
+            const remaining =
+                document.createElement("b");
+
+            remaining.textContent =
+                `${capacity - enrolled} open`;
+
+            capacityRow.append(
+                seats,
+                remaining
+            );
+
+            // CAPACITY PROGRESS BAR
+
+            const progress =
+                document.createElement("div");
+
+            progress.className = "progress";
+
+            const bar =
+                document.createElement("span");
+
+            bar.style.width = capacity > 0
+
+                ? `${Math.min(
+                    100,
+                    enrolled / capacity * 100
+                )}%`
+
+                : "0%";
+
+            if (enrolled >= capacity) {
+
+                bar.style.background = "#b42318";
+
+                remaining.style.color = "#b42318";
+
+                remaining.textContent = "Full";
+
+            }
+
+            progress.append(bar);
+
+            // ADD ELEMENTS TO COURSE CARD
+
+            card.append(
+
+                icon,
+                code,
+                heading,
+                capacityRow,
+                progress
+
+            );
+
+            catalog.append(card);
+
+        }
+
+    }
+
+    // CREATE COURSE THROUGH SOAP API
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const data = new FormData(form);
+
+        const button = form.querySelector("button");
+
+        const courseId =
+            data.get("code").trim();
+
+        const title =
+            data.get("title").trim();
+
+        const capacity =
+            Number(data.get("capacity"));
+
+        // FRONTEND VALIDATION
+
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(courseId)) {
+
+            showMessage(
+
+                "Invalid course code. Spaces and special characters are not allowed.",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        if (!title || title.length > 120) {
+
+            showMessage(
+
+                "Please enter a valid course name.",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        if (
+
+            !Number.isInteger(capacity) ||
+
+            capacity < 1 ||
+
+            capacity > 10000
+
+        ) {
+
+            showMessage(
+
+                "Capacity must be between 1 and 10000.",
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        button.disabled = true;
+
+        button.textContent = "Adding...";
+
+        try {
+
+            await soapRequest("CreateCourse", {
+
+                courseId: courseId,
+
+                title: title,
+
+                capacity: capacity
+
+            });
+
+            showMessage(
+
+                "Course successfully created through SOAP."
+
+            );
+
+            form.reset();
+
+            try {
+
+                await loadCourses();
+
+            } catch (error) {
+
+                showMessage(
+
+                    "Course created, but catalog refresh failed: "
+                    + error.message,
+
+                    true
+
+                );
+
+            }
+
+        } catch (error) {
+
+            showMessage(
+
+                error.message,
+
+                true
+
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent = "Add course";
+
+        }
+
+    });
+
+    // REFRESH COURSE CATALOG
+
+    async function refreshCourses() {
+
+        refreshButton.disabled = true;
+
+        refreshButton.textContent = "Loading...";
+
+        try {
+
+            await loadCourses();
+
+            showMessage(
+
+                "Course catalog loaded from SOAP API."
+
+            );
+
+        } catch (error) {
+
+            showMessage(
+
+                error.message,
+
+                true
+
+            );
+
+        } finally {
+
+            refreshButton.disabled = false;
+
+            refreshButton.textContent = "Refresh";
+
+        }
+
+    }
+
+    // REFRESH BUTTON EVENT
+
+    refreshButton.addEventListener(
+
+        "click",
+
+        refreshCourses
+
+    );
+
+    // INITIAL PAGE LOAD
+
+    refreshCourses();
+
+</script>
+
+</body>
+
+</html>
