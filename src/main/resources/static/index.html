@@ -83,7 +83,7 @@
             <span class="dot"></span>
             <div>
                 <b>SOAP workspace</b>
-                <small>API demo backend</small>
+                <small>Integrated backend</small>
             </div>
         </div>
 
@@ -114,11 +114,11 @@
     <div class="content">
 
         <div class="notice">
-            <span class="notice-icon">i</span>
+            <span class="notice-icon" aria-hidden="true">i</span>
             <span>
-                <b>SOAP integration preview.</b>
-                Data comes from the SOAP server's demo backend. RabbitMQ and PostgreSQL integration is pending.
-                Student and request lists are limited to records retrieved in this tab.
+                <b>University Registration System.</b>
+                Manage students, courses and registration requests
+                through the connected university services.
             </span>
         </div>
 
@@ -169,7 +169,7 @@
 
             <div class="section-line">
                 <h2>Overview</h2>
-                <span>SOAP data · partial statistics</span>
+                <span>System overview</span>
             </div>
 
             <div class="stats">
@@ -177,9 +177,9 @@
                     <span class="stat-icon blue">
                         <svg><use href="#i-users"/></svg>
                     </span>
-                    <span>Known students</span>
+                    <span>Students</span>
                     <strong id="student-count">—</strong>
-                    <small>Known in this tab only</small>
+                    <small>Registered students</small>
                 </article>
 
                 <article class="stat">
@@ -195,9 +195,9 @@
                     <span class="stat-icon amber">
                         <svg><use href="#i-clock"/></svg>
                     </span>
-                    <span>Tracked pending</span>
+                    <span>Pending requests</span>
                     <strong id="pending-count">—</strong>
-                    <small>Tracked requests only</small>
+                    <small>Queued requests</small>
                 </article>
 
                 <article class="stat">
@@ -216,7 +216,7 @@
                     <div class="panel-head">
                         <div>
                             <h2>Recent activity</h2>
-                            <p>Requests tracked in this tab</p>
+                            <p>Recent registration activity</p>
                         </div>
                         <button class="text-button" data-go="status">
                             View all →
@@ -229,7 +229,7 @@
                     <div class="panel-head">
                         <div>
                             <h2>System architecture</h2>
-                            <p>SOAP connected · other layers pending</p>
+                            <p>Three-layer architecture</p>
                         </div>
                     </div>
                     <div class="architecture">
@@ -277,18 +277,21 @@
                     <form id="student-form" class="form">
                         <label>
                             Student ID
-                            <input name="id" required maxlength="64"
-                                   pattern="[A-Za-z0-9_\-]{1,64}" placeholder="S1001"
-                                   title="Letters, digits, underscores and hyphens only.">
+                            <input name="id" required maxlength="19"
+                                   pattern="[1-9][0-9]{0,18}" inputmode="numeric"
+                                   title="Enter a positive numeric ID (digits only).">
                         </label>
 
                         <label>
                             Full name
-                            <input name="name" required maxlength="120"
-                                   placeholder="Full name">
+                            <input name="name" required maxlength="120">
                         </label>
 
-                        <p class="field-hint">Email is not supported by the current SOAP API.</p>
+                        <label>
+                            Email
+                            <input name="email" type="email" required
+                                   maxlength="254">
+                        </label>
 
                         <button class="primary" type="submit">
                             Add student <svg><use href="#i-plus"/></svg>
@@ -299,25 +302,29 @@
                 <article class="panel">
                     <div class="panel-head">
                         <div>
-                            <h2>Known students</h2>
+                            <h2>Students</h2>
                             <p id="student-total"></p>
                         </div>
                         <input class="search" id="student-search"
-                               type="search" placeholder="Filter known students"
+                               type="search"
                                aria-label="Search students">
                     </div>
 
                     <form id="student-lookup" class="form" style="margin-bottom:16px">
                         <label>Student ID to look up
-                            <input name="studentId" required maxlength="64" pattern="[A-Za-z0-9_\-]{1,64}" placeholder="S1001">
+                            <input name="studentId" required maxlength="19" pattern="[1-9][0-9]{0,18}" inputmode="numeric">
                         </label>
                         <button class="secondary" type="submit">Find student</button>
                     </form>
-                    <p class="field-hint">Only students created or retrieved in this tab are listed. The API does not provide a full directory.</p>
+                    <p class="field-hint">All students are retrieved through the SOAP API.</p>
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>ID</th><th>Name</th></tr>
+                                <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                </tr>
                             </thead>
                             <tbody id="student-rows"></tbody>
                         </table>
@@ -351,16 +358,16 @@
                 <form id="course-form" class="form inline-form">
                     <label>
                         Course code
-                        <input name="code" required maxlength="64" pattern="[A-Za-z0-9_\-]{1,64}" placeholder="SENG000">
+                        <input name="code" required maxlength="19" pattern="[1-9][0-9]{0,18}" inputmode="numeric">
                     </label>
                     <label>
                         Course name
-                        <input name="name" required maxlength="120" placeholder="Course name">
+                        <input name="name" required maxlength="120">
                     </label>
                     <label>
                         Capacity
                         <input name="capacity" required type="number"
-                               min="1" max="10000" step="1" placeholder="30">
+                               min="1" max="10000" step="1">
                     </label>
 
                     <button class="primary" type="submit">Add course</button>
@@ -370,7 +377,7 @@
             <div class="section-line">
                 <h2>Course catalog</h2>
                 <div class="filters"><input id="course-search" class="search" type="search"
-                       placeholder="Search courses" aria-label="Search courses">
+                        aria-label="Search courses">
                     <button class="secondary" id="refresh-courses" type="button">Refresh</button></div>
             </div>
 
@@ -400,7 +407,7 @@
                     <form id="registration-form" class="form">
                         <label>
                             Student
-                            <input id="register-student" name="student" required maxlength="64" pattern="[A-Za-z0-9_\-]{1,64}" placeholder="S1001">
+                            <input id="register-student" name="student" required maxlength="19" pattern="[1-9][0-9]{0,18}" inputmode="numeric">
                         </label>
                         <label>
                             Course
@@ -419,7 +426,7 @@
                     <div class="panel-head">
                         <div>
                             <h2>How it works</h2>
-                            <p>Server-side demo workflow</p>
+                            <p>Asynchronous registration workflow</p>
                         </div>
                     </div>
 
@@ -457,7 +464,7 @@
                 <div>
                     <div class="eyebrow">ENROLLMENT</div>
                     <h1>My courses<span>.</span></h1>
-                    <p>View confirmed enrollments from requests tracked in this tab.</p>
+                    <p>View and manage your active enrollments.</p>
                 </div>
             </div>
 
@@ -465,10 +472,14 @@
                 <div class="panel-head">
                     <div>
                         <h2>Student enrollments</h2>
-                        <p>This is not a complete enrollment list. Course drop is not available in the current API.</p>
+                        <p>View and manage active course enrollments.</p>
                     </div>
-                    <label class="visually-hidden" for="my-student">Student</label>
-                    <input id="my-student" class="search" placeholder="Student ID (optional)">
+                    <label class="visually-hidden" for="my-student">Student ID</label>
+                    <input id="my-student" class="search" maxlength="19"
+                           inputmode="numeric" pattern="[1-9][0-9]{0,18}">
+                    <button type="button" class="secondary" id="load-my-courses">
+                        Load courses
+                    </button>
                 </div>
 
                 <div class="table-wrap">
@@ -479,6 +490,7 @@
                                 <th>Course name</th>
                                 <th>Status</th>
                                 <th>Request ID</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody id="my-rows"></tbody>
@@ -505,18 +517,19 @@
             <article class="panel">
                 <div class="panel-head">
                     <div>
-                        <h2>Tracked requests</h2>
+                        <h2>Registration requests</h2>
                         <p id="request-total"></p>
                     </div>
                     <div class="filters">
                         <input class="search" id="request-search" type="search"
-                               placeholder="Request ID or course" aria-label="Search requests">
+                               aria-label="Search requests">
 
                         <select id="status-filter" class="search" aria-label="Filter status">
                             <option value="all">All statuses</option>
                             <option>QUEUED</option>
                             <option>ENROLLED</option>
                             <option>REJECTED</option>
+                            <option>DROPPED</option>
                             <option>UNAVAILABLE</option>
                         </select>
                     </div>
@@ -524,12 +537,17 @@
 
                 <form id="request-lookup" class="form" style="margin-bottom:16px">
                     <label>Request ID to check
-                        <input name="requestId" required maxlength="64" pattern="[A-Za-z0-9_\-]{1,64}" placeholder="Server-issued request ID">
+                        <input name="requestId" required maxlength="19" pattern="[1-9][0-9]{0,18}" inputmode="numeric">
                     </label>
-                    <div class="filters"><button class="primary" type="submit">Check status</button>
-                        <button class="secondary" id="refresh-requests" type="button">Refresh tracked requests</button></div>
+                    <div class="filters">
+                        <button class="primary" type="submit">Check status</button>
+                        <button class="secondary" id="refresh-requests" type="button">Refresh requests</button>
+                    </div>
                 </form>
-                <p class="field-hint">Only request IDs tracked in this browser tab are shown. Status is retrieved from the server.</p>
+                <p class="field-hint">
+                    Request details are retrieved from the server.
+                    The list shows the records returned by the registration service.
+                </p>
                 <div class="table-wrap">
                     <table>
                         <thead>

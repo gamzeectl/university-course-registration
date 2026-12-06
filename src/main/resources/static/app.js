@@ -5,10 +5,12 @@ const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[c]));
-const validId = x => /^[A-Za-z0-9_-]{1,64}$/.test(x);
+const validId = x =>
+    /^[1-9][0-9]{0,18}$/.test(x) &&
+    BigInt(x) <= 9223372036854775807n;
 const match = (q, ...values) => values.some(v => String(v ?? '').toLowerCase().includes(q.toLowerCase()));
 const empty = (n, msg) => `<tr><td colspan="${n}" class="empty">${esc(msg)}</td></tr>`;
-const pill = s => `<span class="pill ${({QUEUED:'pending',ENROLLED:'completed',REJECTED:'rejected',UNAVAILABLE:'pending'})[s] || ''}">${esc(s)}</span>`;
+const pill = s => `<span class="pill ${({QUEUED:'pending',ENROLLED:'completed',REJECTED:'rejected',DROPPED:'completed',UNAVAILABLE:'pending'})[s] || ''}">${esc(s)}</span>`;
 const students = new Map();
 const requests = new Map();
 let courses = null;
@@ -47,6 +49,10 @@ function go(id) {
     $('crumb').textContent = document.querySelector(`.nav-button[data-page="${id}"]`).textContent.trim();
     if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
     window.scrollTo(0, 0);
+    if (id === 'my-courses' &&
+    validId($('my-student').value.trim())) {
+    run(loadMyCourses);
+}
 }
 function child(response, name) {
     const node = response.getElementsByTagNameNS(NS, name)[0];
@@ -54,10 +60,18 @@ function child(response, name) {
     return node;
 }
 function parseStudent(response) {
-    const s = child(response, 'student');
-    const id = readField(s,'studentId'), name = readField(s,'name');
-    if (!validId(id) || !name) throw new Error('Invalid student response');
-    return {id, name};
+    const s = response.localName === 'student'
+        ? response
+        : child(response, 'student');
+
+    const id = readField(s, 'studentId');
+    const name = readField(s, 'name');
+    const email = readField(s, 'email');
+
+    if (!validId(id) || !name || !email)
+        throw new Error('Invalid student response');
+
+    return {id, name, email};
 }
 function parseCourse(c) {
     const id = readField(c,'courseId'), name = readField(c,'title');
@@ -67,18 +81,42 @@ function parseCourse(c) {
     return {id, name, capacity, enrolled};
 }
 function parseRegistration(response) {
-    const r = child(response,'registration');
-    const id = readField(r,'requestId'), student = readField(r,'studentId'), course = readField(r,'courseId');
-    const status = readField(r,'status'), message = readField(r,'message');
-    if (![id,student,course].every(validId) || !['QUEUED','ENROLLED','REJECTED'].includes(status)) throw new Error('Invalid registration response');
-    return {id,student,course,status,message};
+    const r = response.localName === 'registration'
+        ? response
+        : child(response, 'registration');
+
+    const id = readField(r, 'requestId');
+    const student = readField(r, 'studentId');
+    const course = readField(r, 'courseId');
+    const status = readField(r, 'status');
+    const message = readField(r, 'message');
+    const action = readField(r, 'action');
+
+    if (![id, student, course].every(validId) ||
+        !['QUEUED', 'ENROLLED', 'REJECTED', 'DROPPED'].includes(status)) {
+        throw new Error('Invalid registration response');
+    }
+
+    return {id, student, course, status, message, action};
 }
 const courseById = id => courses?.find(c => c.id === id);
 function renderStudents() {
     const q = $('student-search').value;
-    const rows = [...students.values()].filter(s => match(q,s.id,s.name));
-    $('student-total').textContent = `${rows.length} of ${students.size} known in this tab`;
-    $('student-rows').innerHTML = rows.map(s => `<tr><td>${esc(s.id)}</td><td><b>${esc(s.name)}</b></td></tr>`).join('') || empty(2,'No matching known students. Look up a student by ID.');
+
+    const rows = [...students.values()].filter(
+        s => match(q, s.id, s.name, s.email)
+    );
+
+    $('student-total').textContent =
+        `${rows.length} of ${students.size} students`;
+
+    $('student-rows').innerHTML = rows.map(s => `
+        <tr>
+            <td>${esc(s.id)}</td>
+            <td><b>${esc(s.name)}</b></td>
+            <td>${esc(s.email)}</td>
+        </tr>
+    `).join('') || empty(3, 'No matching students.');
 }
 function renderCourses() {
     const q = $('course-search').value;
@@ -93,16 +131,57 @@ function renderCourses() {
             <button class="secondary" data-register="${esc(c.id)}">Select course →</button>
         </article>`).join('') || '<p class="empty">No matching courses.</p>';
 }
+let activeEnrollments = [];
+
+async function loadMyCourses() {
+    const studentId = $('my-student').value.trim();
+
+    if (!validId(studentId))
+        throw new Error('Enter a valid student ID.');
+
+    activeEnrollments = [];
+    renderMy();
+
+    const response = await soapRequest(
+        'ListStudentRegistrations',
+        {studentId}
+    );
+
+    activeEnrollments = [
+        ...response.getElementsByTagNameNS(NS, 'registration')
+    ].map(parseRegistration);
+
+    renderMy();
+}
+
 function renderMy() {
     const id = $('my-student').value.trim();
-    const rows = [...requests.values()].filter(r => r.status === 'ENROLLED' && (!id || r.student === id));
-    $('my-rows').innerHTML = rows.map(r => `<tr><td><b>${esc(r.course)}</b></td><td>${esc(courseById(r.course)?.name || '—')}</td><td>${pill(r.status)}</td><td>${esc(r.id)}<br><small>${esc(r.student)}</small></td></tr>`).join('') || empty(4,'No confirmed enrollments among tracked requests.');
+
+    const rows = activeEnrollments.filter(
+        r => r.status === 'ENROLLED' && r.student === id
+    );
+
+    $('my-rows').innerHTML = rows.map(r => `
+        <tr>
+            <td><b>${esc(r.course)}</b></td>
+            <td>${esc(courseById(r.course)?.name || '—')}</td>
+            <td>${pill(r.status)}</td>
+            <td>${esc(r.id)}</td>
+            <td>
+                <button type="button" class="secondary"
+                    data-drop="${esc(r.course)}"
+                    data-student="${esc(r.student)}">
+                    Drop course
+                </button>
+            </td>
+        </tr>
+    `).join('') || empty(5, 'Load courses using your student ID.');
 }
 function renderRequests() {
     const q = $('request-search').value, f = $('status-filter').value;
     const rows = [...requests.values()].reverse().filter(r => (f==='all'||r.status===f) && match(q,r.id,r.student,students.get(r.student)?.name,r.course,r.status));
     $('request-total').textContent = `${rows.length} of ${requests.size} tracked requests`;
-    $('request-rows').innerHTML = rows.map(r => `<tr><td><b>${esc(r.id)}</b><br><button type="button" class="text-button" data-check="${esc(r.id)}">Check status</button></td><td>${esc(students.get(r.student)?.name || r.student || '—')}</td><td>${esc(r.course || '—')}</td><td>${r.course ? 'REGISTER' : '—'}</td><td>${pill(r.status)}</td><td>${esc(r.message)}</td></tr>`).join('') || empty(6,'No matching tracked requests.');
+    $('request-rows').innerHTML = rows.map(r => `<tr><td><b>${esc(r.id)}</b><br><button type="button" class="text-button" data-check="${esc(r.id)}">Check status</button></td><td>${esc(students.get(r.student)?.name || r.student || '—')}</td><td>${esc(r.course || '—')}</td><td>${esc(r.action || '—')}</td><td>${pill(r.status)}</td><td>${esc(r.message)}</td></tr>`).join('') || empty(6,'No matching tracked requests.');
 }
 function renderOptions() {
     const el = $('register-course'), old = el.value;
@@ -122,42 +201,122 @@ function render() {
     $('recent').innerHTML = [...requests.values()].reverse().slice(0,4).map(r=>`<div class="activity"><span class="stat-icon blue"><svg><use href="#i-clock"/></svg></span><div><b>${esc(r.course || 'Request')} · Registration</b><small>${esc(r.id)}</small></div>${pill(r.status)}</div>`).join('') || '<p class="empty">No tracked requests yet.</p>';
     renderStudents(); renderCourses(); renderMy(); renderRequests(); renderOptions();
 }
+async function loadStudents() {
+    const response = await soapRequest('ListStudents');
+
+    const list = [
+        ...response.getElementsByTagNameNS(NS, 'student')
+    ].map(parseStudent);
+
+    students.clear();
+
+    for (const s of list) {
+        students.set(s.id, s);
+    }
+
+    render();
+}
+async function checkRequest(id) {
+    try {
+        const r = parseRegistration(
+            await soapRequest('GetRegistration', {
+                requestId: id
+            })
+        );
+
+        if (r.id !== id)
+            throw new Error('Request ID mismatch');
+
+        requests.set(id, r);
+        saveIds();
+
+        if (r.status === 'DROPPED') {
+            activeEnrollments = activeEnrollments.filter(
+                e => !(e.student === r.student &&
+                       e.course === r.course)
+            );
+        }
+
+        return r;
+
+    } catch (e) {
+        if (requests.has(id))
+            requests.set(id, {
+                ...requests.get(id),
+                status: 'UNAVAILABLE',
+                message: e.message
+            });
+
+        throw e;
+    } finally {
+        render();
+    }
+}
+
+async function refreshRequests() {
+    const response = await soapRequest(
+        'ListRegistrationRequests'
+    );
+
+    const list = [
+        ...response.getElementsByTagNameNS(NS, 'registration')
+    ].map(parseRegistration);
+
+    requests.clear();
+
+    for (const r of list) {
+        requests.set(r.id, r);
+    }
+
+    saveIds();
+    render();
+
+    return 0;
+}
+
 async function loadCourses() {
     try {
         const response = await soapRequest('ListCourses');
-        courses = [...response.getElementsByTagNameNS(NS,'course')].map(parseCourse);
+
+        courses = [
+            ...response.getElementsByTagNameNS(NS, 'course')
+        ].map(parseCourse);
+
         catalogError = '';
-        connection('SOAP demo');
+        connection('SOAP connected');
+
     } catch (e) {
         courses = null;
         catalogError = 'Course catalog unavailable: ' + e.message;
         connection('API catalog unavailable');
         throw e;
-    } finally { render(); }
-}
-async function checkRequest(id) {
-    try {
-        const r = parseRegistration(await soapRequest('GetRegistration',{requestId:id}));
-        if (r.id !== id) throw new Error('Request ID mismatch');
-        requests.set(id,r); saveIds();
-        return r;
-    } catch (e) {
-        if (requests.has(id)) requests.set(id,{...requests.get(id),status:'UNAVAILABLE',message:e.message});
-        throw e;
-    } finally { render(); }
-}
-async function refreshRequests() {
-    let errors = 0;
-    for (const id of [...requests.keys()]) {
-        try { await checkRequest(id); } catch { errors++; }
+
+    } finally {
+        render();
     }
-    return errors;
 }
 async function refreshAll() {
-    const errors = await refreshRequests();
-    await loadCourses();
-    if (errors) toast(`${errors} tracked request(s) unavailable. Retry with the same ID.`,true);
-    else toast('SOAP catalog and tracked requests refreshed.');
+    const results = await Promise.allSettled([
+        loadStudents(),
+        loadCourses(),
+        refreshRequests()
+    ]);
+
+    const names = ['Students', 'Courses', 'Requests'];
+
+    const errors = results.flatMap((result, i) => {
+        if (result.status === 'rejected') {
+            console.error(names[i], result.reason);
+            return [`${names[i]}: ${result.reason.message}`];
+        }
+        return [];
+    });
+
+    if (errors.length) {
+        toast(errors.join(' | '), true);
+    } else {
+        toast('All data refreshed successfully.');
+    }
 }
 // One active operation at a time; never automatically repeat a write.
 async function run(action, button) {
@@ -177,7 +336,7 @@ function bindForm(id, action) {
 }
 function getId(data,key) {
     const id = String(data.get(key) || '').trim();
-    if (!validId(id)) throw new Error('Enter a valid ID (letters, digits, underscores or hyphens).');
+    if (!validId(id)) throw new Error('Enter a valid positive numeric ID.');
     return id;
 }
 function getText(data,key) {
@@ -186,21 +345,45 @@ function getText(data,key) {
     return text;
 }
 bindForm('student-form',async(form,data)=>{
-    const id=getId(data,'id'), name=getText(data,'name');
-    const s=parseStudent(await soapRequest('CreateStudent',{studentId:id,name}));
+    const id=getId(data,'id');
+    const name=getText(data,'name');
+    const email=String(data.get('email') || '').trim();
+
+    if(!email || email.length>254)
+        throw new Error('Enter a valid email address.');
+
+    const s=parseStudent(await soapRequest('CreateStudent',{
+        studentId:id,
+        name,
+        email
+    }));
+
     if(s.id!==id) throw new Error('Student ID mismatch');
-    students.set(s.id,s); form.reset(); $('register-student').value=s.id;
-    render(); toast('Student created through SOAP.');
+    students.set(s.id,s);
+    form.reset();
+    $('register-student').value=s.id;
+    render();
+    toast('Student created through SOAP.');
 });
-bindForm('student-lookup',async(form,data)=>{
-    const id=getId(data,'studentId');
-    try {
-        const s=parseStudent(await soapRequest('GetStudent',{studentId:id}));
-        if(s.id!==id) throw new Error('Student ID mismatch');
-        students.set(s.id,s); $('register-student').value=s.id;
-        render(); toast('Student found through SOAP.');
-    } catch(e) { students.delete(id); render(); throw e; }
+
+bindForm('student-lookup', async (form, data) => {
+    const id = getId(data, 'studentId');
+
+    await loadStudents();
+
+    const student = students.get(id);
+
+    if (!student) {
+        throw new Error(`Student ${id} not found.`);
+    }
+
+    $('student-search').value = id;
+    $('register-student').value = student.id;
+
+    render();
+    toast(`Student found: ${student.name}`);
 });
+
 bindForm('course-form',async(form,data)=>{
     const id=getId(data,'code'), title=getText(data,'name'), capacity=Number(data.get('capacity'));
     if(!Number.isInteger(capacity)||capacity<1||capacity>10000) throw new Error('Capacity must be between 1 and 10000.');
@@ -247,3 +430,34 @@ $('request-search').addEventListener('input',renderRequests);
 $('status-filter').addEventListener('change',renderRequests);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'dashboard'));
 render(); go(location.hash.slice(1)||'dashboard'); run(refreshAll);
+
+$('load-my-courses').addEventListener('click', e => {
+    run(loadMyCourses, e.currentTarget);
+});
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-drop]');
+    if (!b) return;
+
+    if (!confirm('Are you sure you want to drop this course?'))
+        return;
+
+    run(async () => {
+        const r = parseRegistration(
+            await soapRequest('DropCourse', {
+                studentId: b.dataset.student,
+                courseId: b.dataset.drop
+            })
+        );
+
+        requests.set(r.id, r);
+        saveIds();
+
+        $('request-lookup').elements.requestId.value = r.id;
+
+        render();
+        go('status');
+
+        toast(`Drop request: ${r.status}`);
+    }, b);
+});

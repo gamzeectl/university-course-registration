@@ -1193,3 +1193,11 @@ footer span {
         scroll-behavior: auto !important;
     }
 }
+.course-card {
+    min-width: 0;
+}
+
+.course-card h2 {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
