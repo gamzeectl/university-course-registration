@@ -1,0 +1,4 @@
+PASS studentAndCourseOperations
+PASS validation
+PASS registrationOperations
+PASS unknownEntitiesCannotQueueRequests

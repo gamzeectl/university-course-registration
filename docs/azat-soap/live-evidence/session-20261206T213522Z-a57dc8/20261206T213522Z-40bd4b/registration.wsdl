@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="https://group8.edu/course-registration" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="https://group8.edu/course-registration" targetNamespace="https://group8.edu/course-registration">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="https://group8.edu/course-registration">
+  <xs:simpleType name="Id"><xs:restriction base="xs:long"><xs:minInclusive value="1"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="Text"><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="120"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="Capacity"><xs:restriction base="xs:int"><xs:minInclusive value="1"/><xs:maxInclusive value="10000"/></xs:restriction></xs:simpleType>
+  <xs:complexType name="Student"><xs:sequence><xs:element name="studentId" type="tns:Id"/><xs:element name="name" type="tns:Text"/><xs:element name="email" type="tns:Email"/></xs:sequence></xs:complexType>
+  <xs:complexType name="Course"><xs:sequence><xs:element name="courseId" type="tns:Id"/><xs:element name="title" type="tns:Text"/><xs:element name="capacity" type="tns:Capacity"/><xs:element name="enrolled" type="xs:nonNegativeInteger"/></xs:sequence></xs:complexType>
+  <xs:complexType name="Registration"><xs:sequence><xs:element name="requestId" type="tns:Id"/><xs:element name="studentId" type="tns:Id"/><xs:element name="courseId" type="tns:Id"/><xs:element name="status" type="xs:string"/><xs:element name="message" type="xs:string"/><xs:element name="action" type="xs:string"/></xs:sequence></xs:complexType>
+  <xs:element name="CreateStudentRequest"><xs:complexType><xs:sequence><xs:element name="studentId" type="tns:Id"/><xs:element name="name" type="tns:Text"/><xs:element name="email" type="tns:Email"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="CreateStudentResponse"><xs:complexType><xs:sequence><xs:element name="student" type="tns:Student"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="GetStudentRequest"><xs:complexType><xs:sequence><xs:element name="studentId" type="tns:Id"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="GetStudentResponse"><xs:complexType><xs:sequence><xs:element name="student" type="tns:Student"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="CreateCourseRequest"><xs:complexType><xs:sequence><xs:element name="courseId" type="tns:Id"/><xs:element name="title" type="tns:Text"/><xs:element name="capacity" type="tns:Capacity"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="CreateCourseResponse"><xs:complexType><xs:sequence><xs:element name="course" type="tns:Course"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="GetCourseRequest"><xs:complexType><xs:sequence><xs:element name="courseId" type="tns:Id"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="GetCourseResponse"><xs:complexType><xs:sequence><xs:element name="course" type="tns:Course"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ListCoursesRequest"><xs:complexType><xs:sequence/></xs:complexType></xs:element>
+  <xs:element name="ListCoursesResponse"><xs:complexType><xs:sequence><xs:element maxOccurs="unbounded" minOccurs="0" name="course" type="tns:Course"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="RegisterCourseRequest"><xs:complexType><xs:sequence><xs:element name="studentId" type="tns:Id"/><xs:element name="courseId" type="tns:Id"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="RegisterCourseResponse"><xs:complexType><xs:sequence><xs:element name="registration" type="tns:Registration"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="GetRegistrationRequest"><xs:complexType><xs:sequence><xs:element name="requestId" type="tns:Id"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="GetRegistrationResponse"><xs:complexType><xs:sequence><xs:element name="registration" type="tns:Registration"/></xs:sequence></xs:complexType></xs:element>
+<xs:simpleType name="Email"><xs:restriction base="xs:string"><xs:minLength value="3"/><xs:maxLength value="254"/></xs:restriction></xs:simpleType>
+<xs:element name="ListStudentsRequest"><xs:complexType><xs:sequence/></xs:complexType></xs:element>
+<xs:element name="ListStudentsResponse"><xs:complexType><xs:sequence><xs:element maxOccurs="unbounded" minOccurs="0" name="student" type="tns:Student"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="DropCourseRequest"><xs:complexType><xs:sequence><xs:element name="studentId" type="tns:Id"/><xs:element name="courseId" type="tns:Id"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="DropCourseResponse"><xs:complexType><xs:sequence><xs:element name="registration" type="tns:Registration"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="ListStudentRegistrationsRequest"><xs:complexType><xs:sequence><xs:element name="studentId" type="tns:Id"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="ListStudentRegistrationsResponse"><xs:complexType><xs:sequence><xs:element maxOccurs="unbounded" minOccurs="0" name="registration" type="tns:Registration"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="ListRegistrationRequestsRequest"><xs:complexType><xs:sequence/></xs:complexType></xs:element>
+<xs:element name="ListRegistrationRequestsResponse"><xs:complexType><xs:sequence><xs:element maxOccurs="unbounded" minOccurs="0" name="registration" type="tns:Registration"/></xs:sequence></xs:complexType></xs:element>
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ListStudentsRequest">
+    <wsdl:part element="tns:ListStudentsRequest" name="ListStudentsRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RegisterCourseRequest">
+    <wsdl:part element="tns:RegisterCourseRequest" name="RegisterCourseRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListCoursesRequest">
+    <wsdl:part element="tns:ListCoursesRequest" name="ListCoursesRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetRegistrationResponse">
+    <wsdl:part element="tns:GetRegistrationResponse" name="GetRegistrationResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateStudentResponse">
+    <wsdl:part element="tns:CreateStudentResponse" name="CreateStudentResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListStudentRegistrationsRequest">
+    <wsdl:part element="tns:ListStudentRegistrationsRequest" name="ListStudentRegistrationsRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetRegistrationRequest">
+    <wsdl:part element="tns:GetRegistrationRequest" name="GetRegistrationRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="DropCourseRequest">
+    <wsdl:part element="tns:DropCourseRequest" name="DropCourseRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListRegistrationRequestsRequest">
+    <wsdl:part element="tns:ListRegistrationRequestsRequest" name="ListRegistrationRequestsRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListRegistrationRequestsResponse">
+    <wsdl:part element="tns:ListRegistrationRequestsResponse" name="ListRegistrationRequestsResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RegisterCourseResponse">
+    <wsdl:part element="tns:RegisterCourseResponse" name="RegisterCourseResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetStudentResponse">
+    <wsdl:part element="tns:GetStudentResponse" name="GetStudentResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateStudentRequest">
+    <wsdl:part element="tns:CreateStudentRequest" name="CreateStudentRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetStudentRequest">
+    <wsdl:part element="tns:GetStudentRequest" name="GetStudentRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="DropCourseResponse">
+    <wsdl:part element="tns:DropCourseResponse" name="DropCourseResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateCourseResponse">
+    <wsdl:part element="tns:CreateCourseResponse" name="CreateCourseResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetCourseResponse">
+    <wsdl:part element="tns:GetCourseResponse" name="GetCourseResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CreateCourseRequest">
+    <wsdl:part element="tns:CreateCourseRequest" name="CreateCourseRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListStudentsResponse">
+    <wsdl:part element="tns:ListStudentsResponse" name="ListStudentsResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListCoursesResponse">
+    <wsdl:part element="tns:ListCoursesResponse" name="ListCoursesResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListStudentRegistrationsResponse">
+    <wsdl:part element="tns:ListStudentRegistrationsResponse" name="ListStudentRegistrationsResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetCourseRequest">
+    <wsdl:part element="tns:GetCourseRequest" name="GetCourseRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="RegistrationPort">
+    <wsdl:operation name="ListStudents">
+      <wsdl:input message="tns:ListStudentsRequest" name="ListStudentsRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ListStudentsResponse" name="ListStudentsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RegisterCourse">
+      <wsdl:input message="tns:RegisterCourseRequest" name="RegisterCourseRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:RegisterCourseResponse" name="RegisterCourseResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCourses">
+      <wsdl:input message="tns:ListCoursesRequest" name="ListCoursesRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ListCoursesResponse" name="ListCoursesResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegistration">
+      <wsdl:input message="tns:GetRegistrationRequest" name="GetRegistrationRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:GetRegistrationResponse" name="GetRegistrationResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateStudent">
+      <wsdl:input message="tns:CreateStudentRequest" name="CreateStudentRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:CreateStudentResponse" name="CreateStudentResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListStudentRegistrations">
+      <wsdl:input message="tns:ListStudentRegistrationsRequest" name="ListStudentRegistrationsRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ListStudentRegistrationsResponse" name="ListStudentRegistrationsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DropCourse">
+      <wsdl:input message="tns:DropCourseRequest" name="DropCourseRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:DropCourseResponse" name="DropCourseResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListRegistrationRequests">
+      <wsdl:input message="tns:ListRegistrationRequestsRequest" name="ListRegistrationRequestsRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ListRegistrationRequestsResponse" name="ListRegistrationRequestsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetStudent">
+      <wsdl:input message="tns:GetStudentRequest" name="GetStudentRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:GetStudentResponse" name="GetStudentResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateCourse">
+      <wsdl:input message="tns:CreateCourseRequest" name="CreateCourseRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:CreateCourseResponse" name="CreateCourseResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCourse">
+      <wsdl:input message="tns:GetCourseRequest" name="GetCourseRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:GetCourseResponse" name="GetCourseResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="RegistrationPortSoap11" type="tns:RegistrationPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ListStudents">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListStudentsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListStudentsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RegisterCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="RegisterCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="RegisterCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCourses">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListCoursesRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListCoursesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegistration">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetRegistrationRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetRegistrationResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateStudent">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CreateStudentRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CreateStudentResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListStudentRegistrations">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListStudentRegistrationsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListStudentRegistrationsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DropCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="DropCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="DropCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListRegistrationRequests">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListRegistrationRequestsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListRegistrationRequestsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetStudent">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetStudentRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetStudentResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CreateCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CreateCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCourse">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetCourseRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetCourseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="RegistrationPortService">
+    <wsdl:port binding="tns:RegistrationPortSoap11" name="RegistrationPortSoap11">
+      <soap:address location="http://localhost:8080/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

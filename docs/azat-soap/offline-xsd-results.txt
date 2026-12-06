@@ -1,0 +1,30 @@
+PASS CreateCourse / 05 Create course with one seat: XSD accepts as expected
+PASS CreateCourse / FAULT Duplicate course: XSD accepts as expected
+PASS CreateCourse / FAULT Zero capacity: XSD rejects as expected
+PASS CreateCourse / FAULT Capacity over limit: XSD rejects as expected
+PASS CreateStudent / 01 Create student A: XSD accepts as expected
+PASS CreateStudent / 02 Create student B: XSD accepts as expected
+PASS CreateStudent / FAULT Duplicate student: XSD accepts as expected
+PASS CreateStudent / FAULT Invalid email: XSD accepts as expected
+PASS CreateStudent / FAULT Blank name: XSD accepts as expected
+PASS CreateStudent / FAULT Missing email: XSD rejects as expected
+PASS DropCourse / 14 Drop A: XSD accepts as expected
+PASS DropCourse / 15 Drop again - expect REJECTED after poll: XSD accepts as expected
+PASS GetCourse / 06 Get course and verify occupancy: XSD accepts as expected
+PASS GetCourse / FAULT Unknown course: XSD accepts as expected
+PASS GetRegistration / 09 Poll status - REPLACE requestId: XSD accepts as expected
+PASS GetRegistration / FAULT Unknown registration: XSD accepts as expected
+PASS GetStudent / 03 Get student A: XSD accepts as expected
+PASS GetStudent / FAULT Unknown student: XSD accepts as expected
+PASS GetStudent / FAULT Zero ID: XSD rejects as expected
+PASS GetStudent / FAULT Long overflow: XSD rejects as expected
+PASS GetStudent / FAULT Repeated ID: XSD rejects as expected
+PASS ListCourses / 07 List courses: XSD accepts as expected
+PASS ListRegistrationRequests / 11 List request history: XSD accepts as expected
+PASS ListStudentRegistrations / 10 List active courses of A: XSD accepts as expected
+PASS ListStudents / 04 List students: XSD accepts as expected
+PASS RegisterCourse / 08 Register A: XSD accepts as expected
+PASS RegisterCourse / 12 Duplicate enrollment: XSD accepts as expected
+PASS RegisterCourse / 13 Register B when full: XSD accepts as expected
+PASS RegisterCourse / FAULT Unknown student: XSD accepts as expected
+29/29 expected XSD outcomes on uploaded main. Not live API success.

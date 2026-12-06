@@ -1,0 +1,1 @@
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"><SOAP-ENV:Header/><SOAP-ENV:Body><CreateCourseResponse xmlns="https://group8.edu/course-registration"><course><courseId>1346186821388</courseId><title>SOAP &amp; Integration</title><capacity>1</capacity><enrolled>0</enrolled></course></CreateCourseResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>

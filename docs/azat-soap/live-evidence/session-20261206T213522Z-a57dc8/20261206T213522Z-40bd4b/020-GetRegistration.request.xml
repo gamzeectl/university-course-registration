@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<soap:Envelope xmlns:r="https://group8.edu/course-registration" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><r:GetRegistrationRequest><r:requestId>9223372036854775807</r:requestId></r:GetRegistrationRequest></soap:Body></soap:Envelope>
