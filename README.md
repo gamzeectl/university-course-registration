@@ -3,13 +3,9 @@
 
 ## Group 8 — Homework II
 
-UniRegister is a university course registration system
-designed to manage students, courses, enrollments and
-registration requests.
+UniRegister is a university course registration system designed to manage students, courses, enrollments and registration requests.
 
-The project uses a layered software architecture with
-SOAP web services, asynchronous messaging and database
-access through an ORM framework.
+The application integrates SOAP web services, asynchronous RabbitMQ messaging, Hibernate ORM, PostgreSQL and a responsive web interface.
 
 ## Team Members and Responsibilities
 
@@ -33,25 +29,63 @@ access through an ORM framework.
 - JUnit and Mockito
 - Git and GitHub
 
-## Planned System Architecture
+## System Architecture
 
+```text
 User Interface
-    |
+      |
 SOAP Web Services
-    |
-    +-- RabbitMQ (registration and drop requests)
-    |       |
-    |    Consumer
-    |       |
-    +-- Hibernate ORM
-            |
-        PostgreSQL
+      |
+Hibernate Catalog
+      |
+PostgreSQL (Registration Requests)
+      |
+Registration Outbox
+      |
+RabbitMQ Producer
+      |
+Registration Queue
+      |
+RabbitMQ Consumer
+      |
+Hibernate Registration Workflow
+      |
+PostgreSQL (Updated Registration Status)
+```
 
-Read operations can access the data layer directly
-through the SOAP API.
+Read operations access the database through the SOAP API and Hibernate data layer.
 
-Registration and drop requests are designed to be
-processed asynchronously using RabbitMQ.
+Registration and drop requests are stored in the database and processed asynchronously through RabbitMQ.
+
+The registration outbox supports retrying pending requests when message publication or processing is interrupted.
+
+## SOAP API Operations
+
+| Operation | Description |
+|---|---|
+| CreateStudent | Create a student |
+| GetStudent | Retrieve a student |
+| ListStudents | List all students |
+| CreateCourse | Create a course |
+| GetCourse | Retrieve a course |
+| ListCourses | List all courses |
+| RegisterCourse | Submit a registration request |
+| DropCourse | Submit a drop request |
+| GetRegistration | Check request status |
+| ListStudentRegistrations | List active student enrollments |
+| ListRegistrationRequests | List registration history |
+
+SOAP Endpoint:
+
+    http://localhost:8080/ws
+
+WSDL:
+
+    http://localhost:8080/ws/registration.wsdl
+
+Namespace:
+
+    https://group8.edu/course-registration
 
 ## Messaging Layer
 
@@ -59,7 +93,6 @@ The messaging layer includes:
 
 - Registration Producer
 - Registration Consumer
-- Registration Workflow Interface
 - Durable Queue
 - Direct Exchange
 - Routing Key
@@ -69,7 +102,9 @@ The messaging layer includes:
 - Message Returns
 - Retry Mechanism
 - Dead Letter Queue
-- Message Validation and Error Handling
+- Message Validation
+- Error Handling
+- Registration Outbox
 
 ### RabbitMQ Configuration
 
@@ -83,6 +118,33 @@ The messaging layer includes:
 | Dead Letter Routing Key | registration.failed |
 | Integration Test VHost | registration-it |
 
+### Registration Statuses
+
+| Status | Description |
+|---|---|
+| QUEUED | Request is waiting for processing |
+| ENROLLED | Registration completed successfully |
+| DROPPED | Course dropped successfully |
+| REJECTED | Request rejected |
+
+## Data Layer
+
+Hibernate ORM and PostgreSQL provide persistent storage for:
+
+- Students
+- Courses
+- Enrollments
+- Registration requests
+
+The registration workflow supports:
+
+- Duplicate enrollment prevention
+- Course capacity validation
+- Course registration
+- Course withdrawal
+- Transaction management
+- Persistent registration history
+
 ## User Interface
 
 The application includes six screens:
@@ -94,13 +156,11 @@ The application includes six screens:
 5. My Courses
 6. Registration Status
 
-The current frontend is a responsive local prototype.
-It supports simulated registration and drop operations,
-student and course management, capacity validation,
-duplicate enrollment checks and request tracking.
+The frontend communicates with the real SOAP API.
 
-The frontend currently uses browser local storage.
-Real SOAP API integration is under development.
+Student information, course information, active enrollments and registration history are retrieved from the backend.
+
+Registration requests remain available after restarting the application or opening a new browser session.
 
 ## Prerequisites
 
@@ -108,7 +168,6 @@ Real SOAP API integration is under development.
 - Maven
 - Docker with Docker Compose
 - Git
-- Python 3 (optional frontend preview)
 
 ## Installation
 
@@ -118,17 +177,21 @@ Clone the repository:
 
     cd university-course-registration
 
-For the messaging development branch:
+### Environment Variables
 
-    git switch feature/messaging-ui
+Configure local passwords before starting the services:
 
-## RabbitMQ Setup
+    export DB_PASSWORD='your_database_password'
+    export RABBITMQ_PASSWORD='your_rabbitmq_password'
+    export DB_URL='jdbc:postgresql://127.0.0.1:5432/registration'
 
-Set a local RabbitMQ password:
+For existing Docker volumes, use the previously configured passwords.
 
-    export RABBITMQ_PASSWORD=your_local_password
+### Start PostgreSQL
 
-Start and configure RabbitMQ:
+    docker compose up -d postgres
+
+### Start RabbitMQ
 
     sh setup-rabbitmq.sh
 
@@ -142,74 +205,93 @@ RabbitMQ Management Panel:
 
 Username: group8
 
-Use the password defined in your environment variable.
+Use the configured RabbitMQ password.
 
-## Frontend Preview
+### Start the Application
 
-Run the local frontend preview:
+    mvn spring-boot:run
 
-    python3 -m http.server 5500 --bind 127.0.0.1 --directory src/main/resources/static
+Open the application:
 
-Open:
-
-    http://localhost:5500
-
-This preview does not connect to the real backend.
+    http://localhost:8080
 
 ## Testing
 
-### Messaging Unit Tests
+### Standard Tests
 
-    mvn clean "-Dtest=RegistrationProducerTest,RegistrationWorkflowConsumerTest" test
+    mvn clean test
 
-### Messaging Integration Tests
+### All Tests Including RabbitMQ Integration Tests
 
-Start RabbitMQ before running these tests.
+Ensure PostgreSQL and RabbitMQ are running.
 
     export RUN_RABBITMQ_IT=true
 
-    mvn clean "-Dtest=RegistrationRabbitMQIntegrationTest" test
+    mvn clean test
 
-### All Messaging Tests
+### Automated Test Results
 
-    mvn clean "-Dtest=RegistrationProducerTest,RegistrationWorkflowConsumerTest,RegistrationRabbitMQIntegrationTest" test
+Latest local test execution: December 6, 2026.
 
-### Messaging Test Results
-
-| Test Class | Tests |
+| Metric | Result |
 |---|---:|
-| RegistrationProducerTest | 7 |
-| RegistrationWorkflowConsumerTest | 7 |
-| RegistrationRabbitMQIntegrationTest | 4 |
-| Total | 18 |
+| Total Tests | 22 |
+| Passed | 22 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Build Status | SUCCESS |
 
-The 18 messaging tests passed in the local development
-environment.
+### Manual Integration Tests
+
+| Test | Result |
+|---|---|
+| Dashboard data retrieval | Passed |
+| Student management | Passed |
+| Course management | Passed |
+| Course registration | Passed |
+| Duplicate enrollment prevention | Passed |
+| Course capacity validation | Passed |
+| Course withdrawal | Passed |
+| Registration history retrieval | Passed |
+| Data persistence after application restart | Passed |
+| RabbitMQ message publication and acknowledgement | Passed |
+| Dead Letter Queue inspection | Completed |
+
+These results were obtained in the local development environment.
 
 ## Security
 
 - Passwords are configured through environment variables.
 - Credentials must not be committed to GitHub.
-- RabbitMQ ports are bound to localhost for development.
+- RabbitMQ and PostgreSQL ports are bound to localhost for development.
 - JSON deserialization is restricted to trusted packages.
-- Integration tests use a separate RabbitMQ virtual host.
+- RabbitMQ integration tests use a separate virtual host.
+
+## Documentation
+
+Additional development documentation and test evidence are available in the docs directory.
+
+- Frontend test results
+- Messaging test results
+- SOAP integration test results
+- Data layer development documentation
+- Test screenshots
 
 ## Development Status
 
-- Messaging infrastructure: implemented and tested.
-- Frontend prototype: implemented.
-- Docker Compose configuration: implemented and tested.
-- SOAP API: under development.
-- Data Layer: under development.
-- Full system integration: pending.
-- Online deployment: pending.
-
-## Branches
-
-- main
-- feature/api
-- feature/messaging-ui
-- feature/data-deployment
+| Component | Status |
+|---|---|
+| SOAP API | Integrated |
+| RabbitMQ Messaging | Implemented and tested |
+| Hibernate Data Layer | Integrated |
+| PostgreSQL Database | Implemented and tested locally |
+| User Interface | Integrated and tested |
+| Docker Compose | Implemented |
+| Local System Integration | Tested |
+| Automated Tests | 22/22 Passed |
+| Final SOAP Review | Pending |
+| Online Deployment | Pending |
 
 ## Repository
 
