@@ -3,6 +3,15 @@ spring:
   application:
     name: university-course-registration
 
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/registration}
+    username: ${DB_USER:group8}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DB_DDL_AUTO:update}
+
   rabbitmq:
     host: 127.0.0.1
     port: 5672
@@ -26,3 +35,6 @@ spring:
           initial-interval: 1000ms
           multiplier: 2.0
           max-interval: 5000ms
+
+server:
+  port: ${PORT:8080}
