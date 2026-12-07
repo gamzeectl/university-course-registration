@@ -1,0 +1,212 @@
+{
+  "run": "20261206T213522Z-40bd4b",
+  "endpoint": "http://localhost:8080/ws",
+  "studentIds": [
+    1346186821386,
+    1346186821387
+  ],
+  "courseId": 1346186821388,
+  "requestIds": {
+    "register": "1",
+    "dup": "2",
+    "full": "3",
+    "drop": "4",
+    "missingdrop": "5"
+  },
+  "http_calls": 47,
+  "passed": 38,
+  "failed": 0,
+  "complete": true,
+  "tests": [
+    {
+      "test": "CreateStudent",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "CreateStudent second student",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "GetStudent",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "ListStudents",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "CreateCourse",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "GetCourse empty",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "ListCourses",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Duplicate student",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Duplicate course",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Invalid email",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Blank name",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Missing email",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Zero ID",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Long overflow",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Repeated ID",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Capacity zero",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Capacity over limit",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Unknown student",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Unknown course",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Unknown registration",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Register unknown student",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "RegisterCourse QUEUED",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "GetRegistration ENROLLED",
+      "result": "PASS",
+      "http_calls": 2
+    },
+    {
+      "test": "GetCourse one seat occupied",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "ListStudentRegistrations active",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "ListRegistrationRequests history",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Duplicate enrollment queued",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Duplicate enrollment rejected",
+      "result": "PASS",
+      "http_calls": 3
+    },
+    {
+      "test": "Capacity overflow queued",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Capacity overflow rejected",
+      "result": "PASS",
+      "http_calls": 3
+    },
+    {
+      "test": "Capacity unchanged after rejections",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "DropCourse QUEUED",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "GetRegistration DROPPED",
+      "result": "PASS",
+      "http_calls": 3
+    },
+    {
+      "test": "GetCourse capacity restored",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "ListStudentRegistrations after drop",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Drop absent enrollment queued",
+      "result": "PASS",
+      "http_calls": 1
+    },
+    {
+      "test": "Drop absent enrollment rejected",
+      "result": "PASS",
+      "http_calls": 3
+    },
+    {
+      "test": "ListRegistrationRequests drop history",
+      "result": "PASS",
+      "http_calls": 1
+    }
+  ]
+}

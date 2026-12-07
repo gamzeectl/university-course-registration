@@ -1,0 +1,1 @@
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"><SOAP-ENV:Header/><SOAP-ENV:Body><CreateStudentResponse xmlns="https://group8.edu/course-registration"><student><studentId>1346186821386</studentId><name>SOAP Student A</name><email>s1346186821386@example.test</email></student></CreateStudentResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>

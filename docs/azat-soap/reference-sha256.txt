@@ -1,0 +1,5 @@
+c3843ccf0ad9deaeb1c3b69806fd8a15ac5f4d6acb0f7bfb1f09a6ad1356e892  src/main/java/com/group8/registration/soap/ApiService.java
+4a57f63b88cd174e0b68c24830a4aa435ecd7a634e652736d1083b5aa634fd32  src/main/java/com/group8/registration/soap/Ports.java
+1e4e36de20c7d0f34d923db8502260dcdf390dab63289b2c5295be07021cc624  src/main/java/com/group8/registration/soap/SoapEndpoint.java
+e48452be75fd0b141190926bee11afb3568282e79dd88c76e02b27112311b323  src/main/java/com/group8/registration/soap/WebServiceConfig.java
+1e5f2f67fbcafa627e3ca1ca73279a5ab861f81f2546c69e11492d91f7694b03  src/main/resources/registration.xsd

@@ -1,0 +1,24 @@
+Maven test output (selected lines, December 7, 2026)
+
+[INFO] Running com.group8.registration.soap.ApiServiceContractTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.group8.registration.soap.ApiServiceContractTest
+[INFO] Running com.group8.registration.soap.IntegratedSoapHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.654 s -- in com.group8.registration.soap.IntegratedSoapHttpTest
+[INFO] Running com.group8.registration.data.HibernateRegistrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.269 s -- in com.group8.registration.data.HibernateRegistrationTest
+[INFO] Running com.group8.registration.messaging.RegistrationWorkflowConsumerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.group8.registration.messaging.RegistrationWorkflowConsumerTest
+[INFO] Running com.group8.registration.messaging.RegistrationRabbitMQIntegrationTest
+PASS: Invalid message in DLQ
+PASS: Unroutable message
+PASS: Real DROP message
+PASS: Real REGISTER message
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.180 s -- in com.group8.registration.messaging.RegistrationRabbitMQIntegrationTest
+[INFO] Running com.group8.registration.messaging.RegistrationProducerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.161 s -- in com.group8.registration.messaging.RegistrationProducerTest
+[INFO] Running com.group8.registration.UniversityCourseRegistrationApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.392 s -- in com.group8.registration.UniversityCourseRegistrationApplicationTests
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  11.952 s
+[INFO] Finished at: 2026-12-07T00:15:27+03:00
